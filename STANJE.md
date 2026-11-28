@@ -23,9 +23,23 @@ Poslednja izmena: 28.11.2026.
   (Python 3.14 i 3.12), servis se pokreće i odgovara (201, 422, 200, 204, 404).
 - 28.11. README više ne predlaže `git reset --hard pocetak`; probe se rade na privremenoj grani `proba`.
 
+- 28.11. Činjenice o Claude Code-u proverene u aktuelnoj dokumentaciji i upisane u
+  `priprema/cinjenice-claude-code.md`, sa oznakom pouzdanosti za svaku (direktno pročitano, pročitao pomoćni
+  agent, nepotvrđeno).
+
+## Nalazi iz dokumentacije koji menjaju plan
+
+- **Početni režim je sada `auto`** (od v2.1.283), ne ručno odobravanje. Za demonstraciju pregleda izmena kroz diff
+  sesija mora biti u `default` (Manual) režimu ili se pri odobravanju plana bira „Yes, manually approve edits“.
+- **Izraz „explore → plan → code → commit“ dolazi iz kursa Claude Code 101**, ne sa stranice best-practices
+  (ona ga više ne sadrži). Na slajdu citirati kurs.
+- **Plan od 200 USD se zove Ultra**; Max je 100 USD (5x Pro), Pro 20 USD, besplatan plan nema Claude Code.
+- **Claude Code na ovom računaru je 2.1.197 (npm, Node 20)**, stariji od verzije koju opisuje dokumentacija.
+  Ažurirati pre prve probe; u README upisati verziju na kojoj je demonstracija rađena.
+
 ## U toku
 
-- Provera činjenica o Claude Code-u u aktuelnoj dokumentaciji (instalacija, prijava, komande, režimi, cene).
+- Ništa. Čeka se Lukin odgovor na pitanja o početnom kodu i odluke iz „Otvorenih pitanja“.
 
 ## Sledi (plan po danima)
 
@@ -89,7 +103,8 @@ Za Luku:
 3. Da li projekat nudimo grupi II kao zajednički; da li grupa već ima svoj.
 4. Ime i vidljivost repozitorijuma: ostaje `NSI-LS`? Kada postaje javan?
 5. Da li `STANJE.md` i `priprema/` (pitanja profesora) ostaju u javnom repozitorijumu.
-6. Slanje na GitHub: ništa još nije poslato; lokalno postoji 1 komit i tag `pocetak`.
+6. Slanje na GitHub: ništa još nije poslato; komitovi i tag `pocetak` postoje samo lokalno.
+7. Ažuriranje Claude Code-a na ovom računaru (prelazak na nativnu instalaciju) pre prve probe.
 
 Tehnička (rešavaju se u probama):
 - Privremena grana se pravi od `main`, pa agent pri istraživanju vidi i `demo/` sa promptovima,
