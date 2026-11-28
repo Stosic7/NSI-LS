@@ -31,6 +31,29 @@ Poslednja izmena: 28.11.2026.
   `GET /tasks`, 7 novih testova, ukupno 19/19. Provereno i obrnuto: bez rešenja 7 novih testova pada.
   Na `main` funkcionalnost ne postoji. Objašnjenje liniju po liniju još nije dato Luki.
 
+- 28.11. PDF „Pravila i teme tutorijala 2026“ pročitan ceo (31 strana, `~/Downloads/Pravila_i_teme_tutorijala_2026.pdf`;
+  ne ide u repozitorijum, to je profesorov dokument). Razlike u odnosu na prompt su u odeljku ispod.
+
+## Šta PDF kaže, a u promptu nije bilo
+
+Suprotnosti sa promptom nema. Dodatno:
+
+1. **Svi koji izlažu u terminu dolaze u 9.15 i ostaju do kraja poslednje odbrane** (termin je do 12.00). Tačka 3.
+2. **Link se postavlja kao odgovor na Teams poruku sa rasporedom odbrana**, ne kao nova poruka. Tačka 5.
+3. **Poređenje sa konkurencijom je „gde ima smisla“.** Dogovor se traži sa kolegama iz iste grupe; konkurenti
+   Claude Code-a su u grupi III, koja izlaže tek 13.1.2027. Usklađivanje sa grupom III je zato poželjno, ne obavezno. Tačka 8.
+4. **„Ne šaljite modelima poverljive podatke“** stoji uz pravilo o tajnama. Ide u README i na slajd o ograničenjima. Tačka 13.
+5. **Uslove i cene proveriti pri prijavi i ponovo pred odbranu.** Tabela u PDF-u kaže „Max 100–200 USD“;
+   na stranici sa cenama 28.11. plan od 200 USD se zove Ultra. U README ide stanje sa stranice, sa datumom. Tačka 12.
+6. **Rok za prijavu teme je 7 dana pre odbrane**, za grupu II do 16.12. Sastav grupe II možda neće biti poznat do tada.
+7. **Grupa II: „isti primer repozitorijuma (npr. mali REST servis sa testovima)“.** Naš projekat je baš to.
+   II-6 pakuje podešavanja iz II-3 i II-5, pa su kolege i međusobno vezane za isti repozitorijum.
+8. **Grupa I (16.12.) dogovara zajedničku terminologiju** (token, kontekst, prompt, agent, alat, MCP) „koju će ostali
+   koristiti“. I-7 obrađuje CLAUDE.md i AGENTS.md. Vredi otići 16.12. i čuti termine i pitanja profesora.
+9. **Osnovna literatura za sve grupe:** A. Osmani, *Beyond Vibe Coding* (O'Reilly, 2025) i F. Brooks, *No Silver Bullet*.
+   U promptu ih nije bilo. Verovatan izvor ispitnih pitanja i okvir za slajd „problem“. Knjigu nemam; ne citirati je napamet.
+10. PDF je na ćirilici. Pismo za README i slajdove nije propisano; za sada latinica (Lukina odluka ako želi drugačije).
+
 ## Nalazi iz dokumentacije koji menjaju plan
 
 - **Početni režim je sada `auto`** (od v2.1.283), ne ručno odobravanje. Za demonstraciju pregleda izmena kroz diff
@@ -43,9 +66,10 @@ Poslednja izmena: 28.11.2026.
 
 ## U toku
 
-- Učenje, deo 1 (početni kod): Luki su postavljena 4 pitanja (zašto `TaskCreate` nema `id`, čemu služi
-  `exclude_unset`, šta bi palo bez fixture-a, zašto je `reset --hard` opasan). Čeka se odgovor.
-  Tek posle toga ide objašnjenje referentnog rešenja.
+- Učenje, deo 1 (početni kod), prvi krug 28.11.: pitanje 1 (`id`) tačno; pitanje 2 (`exclude_unset`) zna šta
+  radi, ali nije rekao posledicu; pitanje 3 (fixture) pomešao ime fixture-a sa testom; pitanje 4 (`reset --hard`)
+  nije znao. Dato objašnjenje sa ogledima i postavljena 3 nova pitanja. Referentno rešenje se objašnjava tek
+  kad ovo prođe.
 
 ## Sledi (plan po danima)
 
@@ -57,14 +81,15 @@ Poslednja izmena: 28.11.2026.
 | sre 2.12. – čet 3.12. | Scenario demonstracije sa tačnim promptovima; bar 3 probe pravim Claude Code-om sa štopericom; beleženje odstupanja za „Ograničenja“ | oboje |
 | pet 4.12. – ned 6.12. | Prezentacija (10–12 slajdova) i beleške za govor | Claude, pa Luka |
 | pon 7.12. – uto 8.12. | Kompletan README; prolaz uputstva od nule u praznom folderu | Claude |
-| sre 9.12. | Usklađivanje poređenja sa grupom III; fajl sa pitanjima profesora dopunjen | oboje |
+| sre 9.12. | Kratko poređenje sa konkurencijom (grupa III izlaže tek 13.1, usklađivanje je poželjno, ne obavezno); pitanja profesora dopunjena | oboje |
 | čet 10.12. | Uputstvo za snimak; Luka snima rezervni snimak (scenario je do tada zaključan) | Luka |
 | pet 11.12. | Prva probna odbrana | oboje |
 | sub 12.12. – ned 13.12. | Ispravke slabih mesta posle prve probe | oboje |
 | pon 14.12. | Druga probna odbrana | oboje |
 | uto 15.12. | Završna provera po kontrolnoj listi. **Sve gotovo.** | Claude |
-| 16.–20.12. | Probe na svaka dva dana; 20.12. ponovna provera dokumentacije i cena (alat se menja) | Luka |
-| pon 21.12. | Repozitorijum javan (uz potvrdu), link na Teams, dan pre krajnjeg roka | Luka |
+| sre 16.12. | Odbrane grupe I u 9.15: otići, zapisati terminologiju i pitanja koja profesor postavlja. Istek roka za prijavu tema grupe II | Luka |
+| 17.–20.12. | Probe na svaka dva dana; 20.12. ponovna provera dokumentacije i cena (alat se menja) | Luka |
+| pon 21.12. | Repozitorijum javan (uz potvrdu); link kao odgovor na Teams poruku sa rasporedom, dan pre krajnjeg roka | Luka |
 | sre 23.12. 9.15 | Odbrana | Luka |
 
 Ispit (40 pitanja): plan učenja se pravi kad pitanja stignu.
@@ -108,8 +133,8 @@ Grane: `main` (sve osim rešenja), `referentno-resenje` (rešenje za učenje i p
 ## Otvorena pitanja
 
 Za Luku:
-1. **PDF „Pravila i teme tutorijala 2026“ nije stigao uz poruku** i nema ga na računaru. Dok ne stigne,
-   radim po pravilima prepisanim u promptu; kad stigne, proveravam razlike.
+1. ~~PDF sa pravilima~~ stigao i pročitan 28.11.
+   Novo: da li Luka ima knjigu *Beyond Vibe Coding* (osnovna literatura za sve grupe).
 2. ~~Format prezentacije~~ rešeno: PowerPoint.
 3. Da li projekat nudimo grupi II kao zajednički; da li grupa već ima svoj.
 4. Ime i vidljivost repozitorijuma: ostaje `NSI-LS`? Kada postaje javan?
