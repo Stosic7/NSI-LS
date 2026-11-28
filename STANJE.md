@@ -27,6 +27,10 @@ Poslednja izmena: 28.11.2026.
   `priprema/cinjenice-claude-code.md`, sa oznakom pouzdanosti za svaku (direktno pročitano, pročitao pomoćni
   agent, nepotvrđeno).
 
+- 28.11. Referentno rešenje na grani `referentno-resenje` (komit `c9926ed`): parametri `done` i `search` u
+  `GET /tasks`, 7 novih testova, ukupno 19/19. Provereno i obrnuto: bez rešenja 7 novih testova pada.
+  Na `main` funkcionalnost ne postoji. Objašnjenje liniju po liniju još nije dato Luki.
+
 ## Nalazi iz dokumentacije koji menjaju plan
 
 - **Početni režim je sada `auto`** (od v2.1.283), ne ručno odobravanje. Za demonstraciju pregleda izmena kroz diff
@@ -39,7 +43,9 @@ Poslednja izmena: 28.11.2026.
 
 ## U toku
 
-- Ništa. Čeka se Lukin odgovor na pitanja o početnom kodu i odluke iz „Otvorenih pitanja“.
+- Učenje, deo 1 (početni kod): Luki su postavljena 4 pitanja (zašto `TaskCreate` nema `id`, čemu služi
+  `exclude_unset`, šta bi palo bez fixture-a, zašto je `reset --hard` opasan). Čeka se odgovor.
+  Tek posle toga ide objašnjenje referentnog rešenja.
 
 ## Sledi (plan po danima)
 
@@ -81,6 +87,11 @@ Grane: `main` (sve osim rešenja), `referentno-resenje` (rešenje za učenje i p
 
 ## Odluke (sa razlogom)
 
+- **Prezentacija je u PowerPoint-u** (Lukina odluka, 28.11.). U `prezentacija/` ide `.pptx` sa beleškama za
+  govor i izvezeni PDF, da se slajdovi vide i na GitHub-u.
+- **Ponašanje referentnog rešenja:** pretraga je samo po naslovu, bez razlike velikih i malih slova; prazan
+  `search` ne filtrira; `done` i `search` zajedno znače „i jedno i drugo“; neispravan `done` vraća 422
+  (to radi FastAPI sam). Isto ponašanje treba tražiti u promptu na demonstraciji, da rezultat bude uporediv.
 - **Probe na privremenoj grani `proba`, ne `git reset --hard pocetak`.** Reset bi obrisao kasnije komitove
   (README, prezentaciju). Tag `pocetak` ostaje samo kao oznaka za pregled.
 - **`httpx2` umesto `httpx`.** Starlette 1.10 uz `httpx` ispisuje upozorenje o zastarelosti pri svakom
@@ -99,7 +110,7 @@ Grane: `main` (sve osim rešenja), `referentno-resenje` (rešenje za učenje i p
 Za Luku:
 1. **PDF „Pravila i teme tutorijala 2026“ nije stigao uz poruku** i nema ga na računaru. Dok ne stigne,
    radim po pravilima prepisanim u promptu; kad stigne, proveravam razlike.
-2. Format prezentacije (PowerPoint, PDF ili slajdovi iz Markdown-a).
+2. ~~Format prezentacije~~ rešeno: PowerPoint.
 3. Da li projekat nudimo grupi II kao zajednički; da li grupa već ima svoj.
 4. Ime i vidljivost repozitorijuma: ostaje `NSI-LS`? Kada postaje javan?
 5. Da li `STANJE.md` i `priprema/` (pitanja profesora) ostaju u javnom repozitorijumu.
