@@ -54,6 +54,19 @@ Suprotnosti sa promptom nema. Dodatno:
    U promptu ih nije bilo. Verovatan izvor ispitnih pitanja i okvir za slajd „problem“. Knjigu nemam; ne citirati je napamet.
 10. PDF je na ćirilici. Pismo za README i slajdove nije propisano; za sada latinica (Lukina odluka ako želi drugačije).
 
+## Sastav grupa (spisak dodeljenih tema v4, nije konačan)
+
+Izvor: `~/Downloads/Dodeljene_teme_2026_v4.pdf`. Imena i brojevi indeksa kolega se ne upisuju u repozitorijum,
+jer on postaje javan; u README-u se kolege pominju samo oznakom teme.
+
+- **Grupa II (23.12.):** dodeljene II-1 (Luka), II-2, II-3, II-5, II-7. Slobodne II-4 (subagents) i II-6 (plugins).
+  II-6 po pravilima pakuje ono što naprave II-3 i II-5, pa ako ostane slobodna, ta veza otpada.
+- **Grupa III (13.1.):** dodeljena samo III-1 (Codex). Copilot, Cursor i ostali još nemaju izlagača, pa se poređenje
+  sa konkurencijom za sada može uskladiti samo za Codex.
+- **Grupa I (16.12.):** svih sedam tema dodeljeno. Za nas su bitne I-7 (CLAUDE.md i AGENTS.md) i I-4 (kontekst).
+
+Sledeće: Luka piše četvoro kolega iz grupe II i nudi repozitorijum kao zajednički primer (nacrt poruke dat 28.11.).
+
 ## Nalazi iz dokumentacije koji menjaju plan
 
 - **Početni režim je sada `auto`** (od v2.1.283), ne ručno odobravanje. Za demonstraciju pregleda izmena kroz diff
@@ -136,7 +149,7 @@ Za Luku:
 1. ~~PDF sa pravilima~~ stigao i pročitan 28.11.
    Novo: da li Luka ima knjigu *Beyond Vibe Coding* (osnovna literatura za sve grupe).
 2. ~~Format prezentacije~~ rešeno: PowerPoint.
-3. Da li projekat nudimo grupi II kao zajednički; da li grupa već ima svoj.
+3. Da li projekat nudimo grupi II kao zajednički; da li grupa već ima svoj. (Kolege su sada poznate: II-2, II-3, II-5, II-7.)
 4. Ime i vidljivost repozitorijuma: ostaje `NSI-LS`? Kada postaje javan?
 5. Da li `STANJE.md` i `priprema/` (pitanja profesora) ostaju u javnom repozitorijumu.
 6. ~~Prvo slanje na GitHub~~ urađeno 28.11. uz Lukinu potvrdu: `main` (do `187cf18`), `referentno-resenje`
