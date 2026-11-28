@@ -22,8 +22,16 @@ class TaskStorage:
         self._next_id += 1
         return task
 
-    def list_all(self) -> list[Task]:
-        return list(self._tasks.values())
+    def list_all(
+        self, done: bool | None = None, search: str | None = None
+    ) -> list[Task]:
+        tasks = list(self._tasks.values())
+        if done is not None:
+            tasks = [task for task in tasks if task.done == done]
+        if search:
+            needle = search.lower()
+            tasks = [task for task in tasks if needle in task.title.lower()]
+        return tasks
 
     def get(self, task_id: int) -> Task | None:
         return self._tasks.get(task_id)

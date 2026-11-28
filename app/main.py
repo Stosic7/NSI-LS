@@ -20,8 +20,8 @@ def create_task(data: TaskCreate) -> Task:
 
 
 @app.get("/tasks", response_model=list[Task])
-def list_tasks() -> list[Task]:
-    return storage.list_all()
+def list_tasks(done: bool | None = None, search: str | None = None) -> list[Task]:
+    return storage.list_all(done=done, search=search)
 
 
 @app.get("/tasks/{task_id}", response_model=Task)

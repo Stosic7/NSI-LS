@@ -38,7 +38,7 @@ Servis radi na http://127.0.0.1:8000, a interaktivna dokumentacija je na http://
 | ------ | ------------- | ---------------------------------- | -------------------------- |
 | GET    | `/health`     | provera da servis radi             | 200                        |
 | POST   | `/tasks`      | pravi zadatak                      | 201; 422 za prazan naslov  |
-| GET    | `/tasks`      | vraća sve zadatke                  | 200                        |
+| GET    | `/tasks`      | vraća zadatke; `?done=true\|false` filtrira, `?search=tekst` traži po naslovu | 200; 422 za neispravan `done` |
 | GET    | `/tasks/{id}` | vraća jedan zadatak                | 200; 404 ako ne postoji    |
 | PATCH  | `/tasks/{id}` | menja poslata polja zadatka        | 200; 404 ako ne postoji    |
 | DELETE | `/tasks/{id}` | briše zadatak                      | 204; 404 ako ne postoji    |

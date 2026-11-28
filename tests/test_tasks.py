@@ -95,3 +95,58 @@ def test_delete_task():
 def test_delete_task_not_found():
     response = client.delete("/tasks/99")
     assert response.status_code == 404
+
+
+def test_filter_done_true():
+    client.post("/tasks", json={"title": "Prvi"})
+    client.post("/tasks", json={"title": "Drugi"})
+    client.patch("/tasks/2", json={"done": True})
+    response = client.get("/tasks", params={"done": "true"})
+    assert response.status_code == 200
+    assert [task["title"] for task in response.json()] == ["Drugi"]
+
+
+def test_filter_done_false():
+    client.post("/tasks", json={"title": "Prvi"})
+    client.post("/tasks", json={"title": "Drugi"})
+    client.patch("/tasks/2", json={"done": True})
+    response = client.get("/tasks", params={"done": "false"})
+    assert response.status_code == 200
+    assert [task["title"] for task in response.json()] == ["Prvi"]
+
+
+def test_filter_done_invalid_value():
+    response = client.get("/tasks", params={"done": "mozda"})
+    assert response.status_code == 422
+
+
+def test_search_by_title_case_insensitive():
+    client.post("/tasks", json={"title": "Kupiti hleb"})
+    client.post("/tasks", json={"title": "Platiti račun"})
+    response = client.get("/tasks", params={"search": "HLEB"})
+    assert response.status_code == 200
+    assert [task["title"] for task in response.json()] == ["Kupiti hleb"]
+
+
+def test_search_ignores_description():
+    client.post("/tasks", json={"title": "Prvi", "description": "hleb"})
+    response = client.get("/tasks", params={"search": "hleb"})
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_search_no_match():
+    client.post("/tasks", json={"title": "Kupiti hleb"})
+    response = client.get("/tasks", params={"search": "mleko"})
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_filter_done_and_search_combined():
+    client.post("/tasks", json={"title": "Kupiti hleb"})
+    client.post("/tasks", json={"title": "Kupiti mleko"})
+    client.post("/tasks", json={"title": "Platiti račun"})
+    client.patch("/tasks/1", json={"done": True})
+    response = client.get("/tasks", params={"done": "false", "search": "kupiti"})
+    assert response.status_code == 200
+    assert [task["title"] for task in response.json()] == ["Kupiti mleko"]
