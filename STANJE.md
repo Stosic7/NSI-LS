@@ -66,10 +66,8 @@ Suprotnosti sa promptom nema. Dodatno:
 
 ## U toku
 
-- Učenje, deo 1 (početni kod), prvi krug 28.11.: pitanje 1 (`id`) tačno; pitanje 2 (`exclude_unset`) zna šta
-  radi, ali nije rekao posledicu; pitanje 3 (fixture) pomešao ime fixture-a sa testom; pitanje 4 (`reset --hard`)
-  nije znao. Dato objašnjenje sa ogledima i postavljena 3 nova pitanja. Referentno rešenje se objašnjava tek
-  kad ovo prođe.
+- Učenje, deo 1 (početni kod) završen 28.11. Slaba mesta za probnu odbranu: čemu služi autouse fixture
+  (dva puta nije znao) i šta tačno radi `git reset --hard`. Sledi Lukino pitanje, pa objašnjenje referentnog rešenja.
 
 ## Sledi (plan po danima)
 
@@ -117,6 +115,8 @@ Grane: `main` (sve osim rešenja), `referentno-resenje` (rešenje za učenje i p
 - **Ponašanje referentnog rešenja:** pretraga je samo po naslovu, bez razlike velikih i malih slova; prazan
   `search` ne filtrira; `done` i `search` zajedno znače „i jedno i drugo“; neispravan `done` vraća 422
   (to radi FastAPI sam). Isto ponašanje treba tražiti u promptu na demonstraciji, da rezultat bude uporediv.
+- **Učenje bez ponavljanja** (Lukina odluka, 28.11.): netačan odgovor se kratko ispravi i ide se dalje; nema
+  drugog kruga pitanja o istom gradivu. Slaba mesta se beleže ovde i u `priprema/pitanja-profesora.md`.
 - **Probe na privremenoj grani `proba`, ne `git reset --hard pocetak`.** Reset bi obrisao kasnije komitove
   (README, prezentaciju). Tag `pocetak` ostaje samo kao oznaka za pregled.
 - **`httpx2` umesto `httpx`.** Starlette 1.10 uz `httpx` ispisuje upozorenje o zastarelosti pri svakom
