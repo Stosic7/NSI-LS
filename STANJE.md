@@ -114,7 +114,10 @@ Za Luku:
 3. Da li projekat nudimo grupi II kao zajednički; da li grupa već ima svoj.
 4. Ime i vidljivost repozitorijuma: ostaje `NSI-LS`? Kada postaje javan?
 5. Da li `STANJE.md` i `priprema/` (pitanja profesora) ostaju u javnom repozitorijumu.
-6. Slanje na GitHub: ništa još nije poslato; komitovi i tag `pocetak` postoje samo lokalno.
+6. ~~Prvo slanje na GitHub~~ urađeno 28.11. uz Lukinu potvrdu: `main` (do `187cf18`), `referentno-resenje`
+   i tag `pocetak` su u privatnom repozitorijumu. Svako sledeće slanje traži novu potvrdu.
+   Napomena: `git push` ovde nema podešen pristup za HTTPS; slanje radi preko postojeće `gh` prijave
+   (`git -c 'credential.helper=!gh auth git-credential' push`), ili trajno posle `gh auth setup-git` (Lukina odluka).
 7. Ažuriranje Claude Code-a na ovom računaru (prelazak na nativnu instalaciju) pre prve probe.
 
 Tehnička (rešavaju se u probama):
