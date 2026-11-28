@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Tajne: API ključevi i slično nikad ne idu u repozitorijum
+.env
+.env.*
+!.env.example
+
+# Lokalna podešavanja Claude Code-a (lična, ne dele se)
+.claude/settings.local.json
+
+# macOS i editor
+.DS_Store
+.vscode/
+.idea/
