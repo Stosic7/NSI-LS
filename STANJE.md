@@ -46,6 +46,14 @@ Poslednja izmena: 29.11.2026.
   Nije izvršeno: instalacija Claude Code-a komandom iz dokumentacije (promenila bi Lukinu instalaciju) i
   interaktivni koraci u alatu (isprobani samo bez interaktivnog prikaza, prompt 4 u starijem obliku).
 
+- 29.11. Prezentacija: `prezentacija/claude-code-prvi-koraci.pptx` (12 slajdova, beleške za govor na svakom),
+  isti slajdovi u PDF-u i beleške u `prezentacija/beleske.md`. Pravi ih skripta `prezentacija/izvor/napravi.js`.
+  Provereno: fajl prolazi proveru ispravnosti, PowerPoint ga otvara bez popravke, PDF je izvezen iz samog
+  PowerPoint-a i svaki slajd pregledan na slici (prva verzija je imala pokvarenu tabelu i pomeren tekst u
+  poljima sa komandama; ispravljeno). Beleške imaju oko 1040 reči bez demonstracije, što je 9 do 10,5 minuta govora.
+- 29.11. Uputstvo za rezervni snimak: `snimak/UPUTSTVO.md`. Komanda za smanjivanje snimka (`avconvert`) nije
+  isprobana na pravom snimku. `ffmpeg` na ovom računaru ne radi (nedostaje `libx265` posle ažuriranja Homebrew-a).
+
 ## Šta PDF kaže, a u promptu nije bilo
 
 Suprotnosti sa promptom nema. Dodatno:
@@ -91,9 +99,13 @@ Sledeće: Luka piše četvoro kolega iz grupe II i nudi repozitorijum kao zajedn
 
 ## U toku
 
-- Ništa ne čeka na mene. Sledeće po planu: prezentacija u PowerPoint-u sa beleškama za govor, pa uputstvo za snimak.
-- Na Luki: poruka kolegama iz grupe II (preporuka: odmah, ne čekati 16.12.), ažuriranje Claude Code-a,
-  prva proba uživo sa štopericom po `demo/scenario.md`.
+- Sve što mogu sam je urađeno u prvoj verziji: kod, referentno rešenje, README, scenario, prezentacija,
+  uputstvo za snimak. Ostaje ono što zavisi od Luke i od proba uživo.
+- Na Luki, redom: (1) poruka kolegama iz grupe II; (2) ažuriranje Claude Code-a; (3) pregled slajdova i
+  beleški, primedbe; (4) prva proba uživo sa štopericom po `demo/scenario.md`, zapisati šta se razlikuje;
+  (5) snimak po `snimak/UPUTSTVO.md` kad se scenario više ne menja.
+- Posle toga ja: ispravke scenarija i slajdova prema probi, dopuna „Ograničenja“, završno detaljno objašnjenje
+  svega (Lukina odluka od 29.11.), dve probne odbrane, završna provera.
 
 ## Proveriti pre objave repozitorijuma
 
@@ -106,6 +118,10 @@ README sada sadrži tvrdnje koje moraju biti tačne na dan objave:
   na kojoj je rađena završna proba; odlučiti da li se besplatna varijanta (Ollama) isprobava.
 - „Struktura repozitorijuma“: skinuti oznaku „(u pripremi)“ kad `prezentacija/` i `snimak/` postoje.
 - Promptovi u README-u i u `demo/promptovi.md` moraju biti isti od slova do slova.
+- Slajdovi: datum i verzija na slajdu 11, cena na slajdu 5, adresa repozitorijuma na slajdu 12, i rečenica
+  „repozitorijum je javan“ u beleškama slajda 12 (tačna tek posle objave). Posle svake izmene skripte ponovo
+  izvesti PDF iz PowerPoint-a.
+- `snimak/`: snimak postoji, staje u ograničenje GitHub-a i nalazi se i lokalno na laptopu.
 - Odlučiti da li `STANJE.md` i `priprema/` ostaju u javnom repozitorijumu i da li je adresa u komitovima u redu.
 
 ## Sledi (plan po danima)

@@ -184,7 +184,9 @@ claude
 ```
 
 Promptovi su i u [demo/promptovi.md](demo/promptovi.md), a šta se pri tom govori u
-[demo/scenario.md](demo/scenario.md).
+[demo/scenario.md](demo/scenario.md). Slajdovi su u
+[prezentacija/claude-code-prvi-koraci.pdf](prezentacija/claude-code-prvi-koraci.pdf), a rezervni snimak
+demonstracije biće u [snimak/](snimak/UPUTSTVO.md).
 
 **Korak 1: istraži**
 
@@ -337,6 +339,7 @@ Upotreba AI-ja je u ovom tutorijalu i tema i alat. Tačno šta je čime rađeno:
 | Početni projekat (`app/`, `tests/`) | Claude Code (desktop aplikacija, model Claude Fable 5.2) | zadao sam opis servisa i testova |
 | Referentno rešenje (grana `referentno-resenje`) | isto | zadao sam funkcionalnost |
 | Ovaj README, scenario i promptovi | isto | odluke o sadržaju i formatu |
+| Prezentacija i beleške za govor | isto; slajdove pravi skripta `prezentacija/izvor/napravi.js` | izbor formata (PowerPoint) |
 | Provera činjenica u dokumentaciji | isto, čitanjem zvaničnih stranica | |
 | Proba promptova 29.11. | Claude Code 2.1.197 (model Claude Opus 4.8) | |
 | Demonstracija na času | Claude Code, uživo | ja zadajem promptove, čitam plan i izmene |
@@ -362,8 +365,8 @@ app/            servis: modeli, skladište u memoriji, endpoint-i
 tests/          automatski testovi
 demo/           scenario demonstracije i tačni promptovi
 priprema/       proverene činjenice o alatu, pitanja i odgovori
-prezentacija/   slajdovi (u pripremi)
-snimak/         rezervni snimak demonstracije (u pripremi)
+prezentacija/   slajdovi (.pptx i .pdf), beleške za govor, skripta kojom su slajdovi napravljeni
+snimak/         uputstvo za snimanje; rezervni snimak demonstracije (još nije snimljen)
 STANJE.md       dnevnik rada
 ```
 
