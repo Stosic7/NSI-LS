@@ -54,7 +54,7 @@ Zatim pregled svih izmena odjednom:
 ## 4. Komituj
 
 ```text
-Komituj ove izmene. Poruka neka bude na srpskom: u prvom redu šta je dodato, ispod toga jedna rečenica o tome kako radi.
+Komituj ove izmene. Poruka neka bude na srpskom, latinicom sa slovima č, ć, š, ž, đ: u prvom redu šta je dodato, ispod toga jedna rečenica o tome kako radi.
 ```
 
 Zatim istorija i razlika u odnosu na glavnu granu:

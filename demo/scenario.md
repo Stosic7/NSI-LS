@@ -3,7 +3,8 @@
 Šta radim, šta kucam i šta govorim. Tačan tekst promptova je u [promptovi.md](promptovi.md).
 
 > Stanje: nacrt od 29.11.2026. Promptovi su jednom isprobani bez interaktivnog prikaza (vidi `STANJE.md`,
-> odeljak „Ograničenja zabeležena u probama“). Vremena i izgled ekrana još nisu izmereni uživo.
+> odeljak „Ograničenja zabeležena u probama“): agent je radio oko 2 min 50 s, što ostavlja oko 4 minuta za
+> govor, čitanje i odobravanje. Vremena i izgled ekrana još nisu izmereni uživo.
 
 ## Priprema pre izlaska (ne ulazi u 7 minuta)
 
@@ -69,7 +70,8 @@ izlaska iz alata. Bilo je 12 testova, sada ih je više i svi prolaze.“
 ## Korak 4: Komituj (5:30 – 7:00)
 
 **Radim:** nalepim prompt 4. Kad pita za dozvolu da pokrene git komande, pročitam poruku komita i odobrim.
-Zatim `! git log --oneline -3` i `! git diff main --stat`.
+Zatim `! git log --oneline -3` i `! git diff main --stat`. U `git log` proverim da poruka ima naša slova
+(u probi 29.11. ih je izgubio).
 
 **Govorim:** „Komit je sačuvana izmena sa opisom. Poruku je napisao on, ali je ja čitam pre nego što odobrim,
 jer će je čitati kolege za šest meseci. U istoriji se vidi nov komit, a razlika prema glavnoj grani pokazuje

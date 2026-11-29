@@ -3,7 +3,7 @@
 Radni dnevnik tutorijala **II-1. Claude Code: prvi koraci i osnovni tok rada** (NSI, Luka Stošić, 2374).
 Čita se na početku svake sesije, ažurira na kraju.
 
-Poslednja izmena: 28.11.2026.
+Poslednja izmena: 29.11.2026.
 
 ## Rokovi
 
@@ -33,6 +33,10 @@ Poslednja izmena: 28.11.2026.
 
 - 28.11. PDF „Pravila i teme tutorijala 2026“ pročitan ceo (31 strana, `~/Downloads/Pravila_i_teme_tutorijala_2026.pdf`;
   ne ide u repozitorijum, to je profesorov dokument). Razlike u odnosu na prompt su u odeljku ispod.
+
+- 29.11. Scenario demonstracije i promptovi napisani (`demo/scenario.md`, `demo/promptovi.md`) i jednom isprobani
+  pravim Claude Code-om bez interaktivnog prikaza (`claude -p`, verzija 2.1.197) na privremenoj grani, koja je
+  posle probe obrisana. Ishod je u odeljku „Ograničenja zabeležena u probama“.
 
 ## Šta PDF kaže, a u promptu nije bilo
 
@@ -79,8 +83,9 @@ Sledeće: Luka piše četvoro kolega iz grupe II i nudi repozitorijum kao zajedn
 
 ## U toku
 
-- Učenje, deo 1 (početni kod) završen 28.11. Slaba mesta za probnu odbranu: čemu služi autouse fixture
-  (dva puta nije znao) i šta tačno radi `git reset --hard`. Sledi Lukino pitanje, pa objašnjenje referentnog rešenja.
+- Ništa ne čeka na mene. Sledeće po planu: prezentacija (PowerPoint) i kompletan README.
+- Na Luki: poruka kolegama iz grupe II (preporuka: odmah, ne čekati 16.12.), ažuriranje Claude Code-a,
+  prva proba uživo sa štopericom po `demo/scenario.md`.
 
 ## Sledi (plan po danima)
 
@@ -128,8 +133,13 @@ Grane: `main` (sve osim rešenja), `referentno-resenje` (rešenje za učenje i p
 - **Ponašanje referentnog rešenja:** pretraga je samo po naslovu, bez razlike velikih i malih slova; prazan
   `search` ne filtrira; `done` i `search` zajedno znače „i jedno i drugo“; neispravan `done` vraća 422
   (to radi FastAPI sam). Isto ponašanje treba tražiti u promptu na demonstraciji, da rezultat bude uporediv.
-- **Učenje bez ponavljanja** (Lukina odluka, 28.11.): netačan odgovor se kratko ispravi i ide se dalje; nema
-  drugog kruga pitanja o istom gradivu. Slaba mesta se beleže ovde i u `priprema/pitanja-profesora.md`.
+- **Bez pitanja i objašnjavanja usput** (Lukina odluka, 29.11., zamenjuje ranija pravila o učenju): prvo se
+  završava ceo projekat, a detaljno objašnjenje koda, alata i prezentacije ide na kraju, pred probne odbrane.
+  Građa za to objašnjenje skuplja se u `priprema/pitanja-profesora.md`.
+- **Ispravka plana u demonstraciji je unapred pripremljena, ali nije lažna:** prvi prompt namerno ne pominje dva
+  granična slučaja (neispravan `done`, pretraga po opisu), pa ih Luka dodaje kao ispravku. U probi 29.11. plan
+  ih zaista nije imao.
+- **Dugi promptovi se lepe iz `demo/promptovi.md`**, ne kucaju se: kucanje bi potrošilo oko minut od sedam.
 - **Probe na privremenoj grani `proba`, ne `git reset --hard pocetak`.** Reset bi obrisao kasnije komitove
   (README, prezentaciju). Tag `pocetak` ostaje samo kao oznaka za pregled.
 - **`httpx2` umesto `httpx`.** Starlette 1.10 uz `httpx` ispisuje upozorenje o zastarelosti pri svakom
@@ -168,4 +178,29 @@ Tehnička (rešavaju se u probama):
 
 ## Ograničenja zabeležena u probama
 
-(Popunjava se od prve probe: datum, šta je traženo, šta je agent uradio drugačije.)
+### Proba 1: 29.11.2026, bez interaktivnog prikaza (`claude -p`), Claude Code 2.1.197, model Claude Opus 4.8
+
+Promptovi iz `demo/promptovi.md`, redom. Trajanje rada agenta: istraži 36 s, plan 44 s, ispravka plana 13 s,
+implementacija 48 s, komit 27 s; ukupno oko 2 min 50 s, bez mog čitanja i odobravanja.
+
+Ishod: kod u `app/storage.py` i `app/main.py` gotovo isti kao referentno rešenje (uz `is not None`), 8 novih
+testova, 20/20 prolazi kad ih pokrenem sam. README nije diran. Menjana su tačno tri fajla.
+
+Šta je agent uradio pogrešno ili drugačije:
+
+1. **Pogrešno je prebrojao testove.** Tri puta je napisao da postoji 13 testova; ima ih 12.
+2. **Poruka komita je ostala bez naših slova.** U odgovoru ju je prikazao sa č, ć, š, ž, a u stvarnom komitu piše
+   „zavrsene“, „vraca“, „sadrzi“. Vidi se tek u `git log`. Prompt 4 je zato dopunjen zahtevom za ta slova;
+   dopuna još nije isprobana.
+3. **Usred rada je prešao na engleski.** Na promptove na srpskom odgovarao je srpski, ali je izveštaj posle
+   implementacije napisao na engleskom.
+4. **Napisao je 8 testova, a ne 7**, i dao im drugačija imena (`test_list_tasks_...`). Dodao je test da se bez
+   parametara vraća sve. To nije greška, ali rezultat nije isti od probe do probe.
+5. **Prvi plan nije imao granične slučajeve** (neispravan `done`, pretraga po opisu) dok nisu traženi.
+
+Šta nije greška alata, nego načina probe: bez interaktivnog prikaza nema ko da odobri pokretanje testova, pa ih
+agent nije pokrenuo. To je sam i prijavio, dva puta, umesto da tvrdi da prolaze. Odobravanje plana je u probi
+bilo rečenica („Plan je odobren“), a uživo je izbor iz menija.
+
+Još nije provereno: izgled diff-a i upita za dozvole, broj pritisaka Shift+Tab, `/diff`, ukupno trajanje sa
+govorom. To može samo proba uživo.
