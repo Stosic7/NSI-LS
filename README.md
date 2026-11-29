@@ -242,7 +242,7 @@ Komituj ove izmene. Poruka neka bude na srpskom, latinicom sa slovima č, ć, š
 Na grani `referentno-resenje` je isto rešenje, unapred urađeno radi poređenja:
 
 ```bash
-git diff main referentno-resenje -- app tests
+git diff main origin/referentno-resenje -- app tests
 ```
 
 Rezultat agenta ne mora biti isti od slova do slova. Bitno je tri stvari: da u `list_all` stoji

@@ -38,6 +38,14 @@ Poslednja izmena: 29.11.2026.
   pravim Claude Code-om bez interaktivnog prikaza (`claude -p`, verzija 2.1.197) na privremenoj grani, koja je
   posle probe obrisana. Ishod je u odeljku „Ograničenja zabeležena u probama“.
 
+- 29.11. Kompletan README napisan (problem, rešenje, poređenje, mesto u grupi II, Preduslovi i troškovi,
+  reprodukovanje sa promptovima, Ograničenja, Upotreba AI-ja, literatura).
+- 29.11. Uputstvo iz README-a pređeno doslovno u praznom folderu: kloniranje sa GitHub-a, okruženje,
+  `12 passed`, servis (200 na `/health` i `/docs`), grana `proba`, poređenje, vraćanje. Nađena i ispravljena
+  jedna greška: u svežem klonu grana rešenja postoji samo kao `origin/referentno-resenje`.
+  Nije izvršeno: instalacija Claude Code-a komandom iz dokumentacije (promenila bi Lukinu instalaciju) i
+  interaktivni koraci u alatu (isprobani samo bez interaktivnog prikaza, prompt 4 u starijem obliku).
+
 ## Šta PDF kaže, a u promptu nije bilo
 
 Suprotnosti sa promptom nema. Dodatno:
@@ -83,9 +91,22 @@ Sledeće: Luka piše četvoro kolega iz grupe II i nudi repozitorijum kao zajedn
 
 ## U toku
 
-- Ništa ne čeka na mene. Sledeće po planu: prezentacija (PowerPoint) i kompletan README.
+- Ništa ne čeka na mene. Sledeće po planu: prezentacija u PowerPoint-u sa beleškama za govor, pa uputstvo za snimak.
 - Na Luki: poruka kolegama iz grupe II (preporuka: odmah, ne čekati 16.12.), ažuriranje Claude Code-a,
   prva proba uživo sa štopericom po `demo/scenario.md`.
+
+## Proveriti pre objave repozitorijuma
+
+README sada sadrži tvrdnje koje moraju biti tačne na dan objave:
+
+- „Upotreba AI-ja“: uloge u tabeli i rečenica o pitanjima kroz koja je Luka prolazio. Dopuniti onim što bude
+  rađeno do kraja (prezentacija, snimak) i Lukinim stvarnim udelom.
+- „Ograničenja“: dodati slučajeve iz proba uživo.
+- „Preduslovi i troškovi“: ponoviti proveru cena 20.12. i promeniti datum; upisati verziju Claude Code-a
+  na kojoj je rađena završna proba; odlučiti da li se besplatna varijanta (Ollama) isprobava.
+- „Struktura repozitorijuma“: skinuti oznaku „(u pripremi)“ kad `prezentacija/` i `snimak/` postoje.
+- Promptovi u README-u i u `demo/promptovi.md` moraju biti isti od slova do slova.
+- Odlučiti da li `STANJE.md` i `priprema/` ostaju u javnom repozitorijumu i da li je adresa u komitovima u redu.
 
 ## Sledi (plan po danima)
 
