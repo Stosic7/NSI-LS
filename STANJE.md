@@ -85,8 +85,12 @@ jer on postaje javan; u README-u se kolege pominju samo oznakom teme.
   sa konkurencijom za sada može uskladiti samo za Codex.
 - **Grupa I (16.12.):** svih sedam tema dodeljeno. Za nas su bitne I-7 (CLAUDE.md i AGENTS.md) i I-4 (kontekst).
 
-Sledeće: Luka pravi grupno ćaskanje na Teams-u sa petoro kolega iz grupe II i nudi repozitorijum kao zajednički
-primer (poruka napisana 30.11.). Kad pošalju GitHub naloge, dodati ih u repozitorijum uz Lukinu potvrdu.
+Grupno ćaskanje na Teams-u napravljeno 30.11; kolege su prihvatile repozitorijum kao zajednički primer.
+Pozivnice za repozitorijum poslate 30.11. za II-2 i II-7 (uz Lukinu potvrdu); čekaju se nalozi za II-3, II-4 i II-5.
+
+Važno: na ličnom repozitorijumu saradnik uvek dobija pravo upisa, pa svako od njih može da pošalje izmene i na
+`main`. Dogovor koji treba predložiti grupi: svako radi na svojoj grani (na primer `ii-2-memorija`), a `main` se
+ne dira bez dogovora, jer se sa njega pravi grana za demonstraciju II-1.
 
 ## Nalazi iz dokumentacije koji menjaju plan
 
@@ -197,7 +201,7 @@ Za Luku:
 1. ~~PDF sa pravilima~~ stigao i pročitan 28.11.
    Novo: da li Luka ima knjigu *Beyond Vibe Coding* (osnovna literatura za sve grupe).
 2. ~~Format prezentacije~~ rešeno: PowerPoint.
-3. Da li projekat nudimo grupi II kao zajednički; da li grupa već ima svoj. (Kolege su sada poznate: II-2, II-3, II-5, II-7.)
+3. ~~Zajednički projekat grupe II~~ rešeno 30.11: grupa koristi ovaj repozitorijum. Otvoreno: pravilo o granama (vidi „Sastav grupa“).
 4. Ime i vidljivost repozitorijuma: ostaje `NSI-LS`? Kada postaje javan?
 5. Da li `STANJE.md` i `priprema/` (pitanja profesora) ostaju u javnom repozitorijumu.
 6. ~~Prvo slanje na GitHub~~ urađeno 28.11. uz Lukinu potvrdu: `main` (do `187cf18`), `referentno-resenje`
