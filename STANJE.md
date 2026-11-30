@@ -3,7 +3,7 @@
 Radni dnevnik tutorijala **II-1. Claude Code: prvi koraci i osnovni tok rada** (NSI, Luka Stošić, 2374).
 Čita se na početku svake sesije, ažurira na kraju.
 
-Poslednja izmena: 29.11.2026.
+Poslednja izmena: 30.11.2026.
 
 ## Rokovi
 
@@ -79,13 +79,14 @@ Suprotnosti sa promptom nema. Dodatno:
 Izvor: `~/Downloads/Dodeljene_teme_2026_v4.pdf`. Imena i brojevi indeksa kolega se ne upisuju u repozitorijum,
 jer on postaje javan; u README-u se kolege pominju samo oznakom teme.
 
-- **Grupa II (23.12.):** dodeljene II-1 (Luka), II-2, II-3, II-5, II-7. Slobodne II-4 (subagents) i II-6 (plugins).
+- **Grupa II (23.12.):** dodeljene II-1 (Luka), II-2, II-3, II-4 (prijavljena 30.11.), II-5, II-7. Slobodna još II-6 (plugins).
   II-6 po pravilima pakuje ono što naprave II-3 i II-5, pa ako ostane slobodna, ta veza otpada.
 - **Grupa III (13.1.):** dodeljena samo III-1 (Codex). Copilot, Cursor i ostali još nemaju izlagača, pa se poređenje
   sa konkurencijom za sada može uskladiti samo za Codex.
 - **Grupa I (16.12.):** svih sedam tema dodeljeno. Za nas su bitne I-7 (CLAUDE.md i AGENTS.md) i I-4 (kontekst).
 
-Sledeće: Luka piše četvoro kolega iz grupe II i nudi repozitorijum kao zajednički primer (nacrt poruke dat 28.11.).
+Sledeće: Luka pravi grupno ćaskanje na Teams-u sa petoro kolega iz grupe II i nudi repozitorijum kao zajednički
+primer (poruka napisana 30.11.). Kad pošalju GitHub naloge, dodati ih u repozitorijum uz Lukinu potvrdu.
 
 ## Nalazi iz dokumentacije koji menjaju plan
 
