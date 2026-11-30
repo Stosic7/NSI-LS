@@ -18,7 +18,7 @@ Poslednja izmena: 30.11.2026.
 - 28.11. Repozitorijum `Stosic7/NSI-LS` kloniran u `~/Faks/NSI-LS`. Na GitHub-u je bio prazan
   (bez ijednog komita), pa je početni projekat napravljen iznova po opisu.
 - 28.11. Početni projekat: `app/` (modeli, skladište, endpoint-i), `tests/` (12 testova), `requirements.txt`,
-  `pytest.ini`, `.gitignore`, README sa uputstvom za pokretanje. Komit `8e20a65`, tag `pocetak`.
+  `pytest.ini`, `.gitignore`, README sa uputstvom za pokretanje. Komit `c38d12c`, tag `pocetak`.
 - 28.11. Provereno: instalacija iz `requirements.txt` u praznom okruženju, 12/12 testova prolazi
   (Python 3.14 i 3.12), servis se pokreće i odgovara (201, 422, 200, 204, 404).
 - 28.11. README više ne predlaže `git reset --hard pocetak`; probe se rade na privremenoj grani `proba`.
@@ -27,7 +27,7 @@ Poslednja izmena: 30.11.2026.
   `priprema/cinjenice-claude-code.md`, sa oznakom pouzdanosti za svaku (direktno pročitano, pročitao pomoćni
   agent, nepotvrđeno).
 
-- 28.11. Referentno rešenje na grani `referentno-resenje` (komit `c9926ed`): parametri `done` i `search` u
+- 28.11. Referentno rešenje na grani `referentno-resenje` (komit `ea82e52`): parametri `done` i `search` u
   `GET /tasks`, 7 novih testova, ukupno 19/19. Provereno i obrnuto: bez rešenja 7 novih testova pada.
   Na `main` funkcionalnost ne postoji. Objašnjenje liniju po liniju još nije dato Luki.
 
@@ -182,6 +182,11 @@ Grane: `main` (sve osim rešenja), `referentno-resenje` (rešenje za učenje i p
   granična slučaja (neispravan `done`, pretraga po opisu), pa ih Luka dodaje kao ispravku. U probi 29.11. plan
   ih zaista nije imao.
 - **Dugi promptovi se lepe iz `demo/promptovi.md`**, ne kucaju se: kucanje bi potrošilo oko minut od sedam.
+- **Komitovi bez reda `Co-Authored-By`** (Lukina odluka, 30.11.): red je uklonjen iz svih 16 postojećih komitova
+  (istorija prepisana i poslata prinudno; fajlovi, autori, datumi i naslovi nepromenjeni; sve oznake komitova
+  su nove) i ubuduće se ne dodaje. Upotreba AI-ja je i dalje navedena u README-u, kako pravila traže.
+  Rezervna kopija stare istorije: `~/Faks/NSI-LS-rezerva-pre-prepisivanja-2026-11-30.bundle` (van repozitorijuma).
+  Komit koji agent napravi na demonstraciji i dalje će imati taj red; to je podrazumevano ponašanje alata.
 - **Probe na privremenoj grani `proba`, ne `git reset --hard pocetak`.** Reset bi obrisao kasnije komitove
   (README, prezentaciju). Tag `pocetak` ostaje samo kao oznaka za pregled.
 - **`httpx2` umesto `httpx`.** Starlette 1.10 uz `httpx` ispisuje upozorenje o zastarelosti pri svakom
@@ -204,7 +209,7 @@ Za Luku:
 3. ~~Zajednički projekat grupe II~~ rešeno 30.11: grupa koristi ovaj repozitorijum. Otvoreno: pravilo o granama (vidi „Sastav grupa“).
 4. Ime i vidljivost repozitorijuma: ostaje `NSI-LS`? Kada postaje javan?
 5. Da li `STANJE.md` i `priprema/` (pitanja profesora) ostaju u javnom repozitorijumu.
-6. ~~Prvo slanje na GitHub~~ urađeno 28.11. uz Lukinu potvrdu: `main` (do `187cf18`), `referentno-resenje`
+6. ~~Prvo slanje na GitHub~~ urađeno 28.11. uz Lukinu potvrdu: `main` (do `9ab49fe`), `referentno-resenje`
    i tag `pocetak` su u privatnom repozitorijumu. Svako sledeće slanje traži novu potvrdu.
    Napomena: `git push` ovde nema podešen pristup za HTTPS; slanje radi preko postojeće `gh` prijave
    (`git -c 'credential.helper=!gh auth git-credential' push`), ili trajno posle `gh auth setup-git` (Lukina odluka).
