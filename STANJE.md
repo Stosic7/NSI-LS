@@ -87,7 +87,7 @@ jer on postaje javan; u README-u se kolege pominju samo oznakom teme.
 
 Grupno ćaskanje na Teams-u napravljeno 30.11; kolege su prihvatile repozitorijum kao zajednički primer.
 Pozivnice za repozitorijum (uz Lukinu potvrdu): II-2 i II-7 poslate 30.11, II-3 i II-5 poslate 1.12.
-Stanje 1.12: II-2 prihvatila; II-7, II-3 i II-5 još nisu. Čeka se nalog za II-4.
+II-4 poslata 1.12. Stanje 1.12: svih petoro kolega je pozvano; II-2 prihvatila, ostali još nisu.
 
 Važno: na ličnom repozitorijumu saradnik uvek dobija pravo upisa, pa svako od njih može da pošalje izmene i na
 `main`. Dogovor koji treba predložiti grupi: svako radi na svojoj grani (na primer `ii-2-memorija`), a `main` se
