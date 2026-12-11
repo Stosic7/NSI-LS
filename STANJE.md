@@ -3,7 +3,7 @@
 Radni dnevnik tutorijala **II-1. Claude Code: prvi koraci i osnovni tok rada** (NSI, Luka Stošić, 2374).
 Čita se na početku svake sesije, ažurira na kraju.
 
-Poslednja izmena: 1.12.2026.
+Poslednja izmena: 11.12.2026.
 
 ## Rokovi
 
@@ -53,6 +53,13 @@ Poslednja izmena: 1.12.2026.
   poljima sa komandama; ispravljeno). Beleške imaju oko 1040 reči bez demonstracije, što je 9 do 10,5 minuta govora.
 - 29.11. Uputstvo za rezervni snimak: `snimak/UPUTSTVO.md`. Komanda za smanjivanje snimka (`avconvert`) nije
   isprobana na pravom snimku. `ffmpeg` na ovom računaru ne radi (nedostaje `libx265` posle ažuriranja Homebrew-a).
+
+- 11.12. Vodič za nastup: `priprema/vodic-za-nastup.pdf` (18 strana; izvor je `.html` pored njega, PDF se pravi
+  štampom iz Chrome-a). Sadrži raspored po minutima, pripremu, govor za svaki slajd, demonstraciju sa tačnim
+  tasterima i prikazima ekrana, postupak kad nešto krene naopako, pitanja profesora i plan vežbanja.
+- 11.12. Ekran alata posmatran u pravoj interaktivnoj sesiji na Lukinom računaru (2.1.197, Fable 5), bez
+  odobravanja ijednog upita; repozitorijum netaknut. Nalazi su u `priprema/cinjenice-claude-code.md`, odeljak 13a.
+  `demo/`, README i činjenice usklađeni sa tim.
 
 ## Šta PDF kaže, a u promptu nije bilo
 
@@ -105,13 +112,22 @@ ne dira bez dogovora, jer se sa njega pravi grana za demonstraciju II-1.
 
 ## U toku
 
-- Sve što mogu sam je urađeno u prvoj verziji: kod, referentno rešenje, README, scenario, prezentacija,
-  uputstvo za snimak. Ostaje ono što zavisi od Luke i od proba uživo.
-- Na Luki, redom: (1) poruka kolegama iz grupe II; (2) ažuriranje Claude Code-a; (3) pregled slajdova i
-  beleški, primedbe; (4) prva proba uživo sa štopericom po `demo/scenario.md`, zapisati šta se razlikuje;
-  (5) snimak po `snimak/UPUTSTVO.md` kad se scenario više ne menja.
-- Posle toga ja: ispravke scenarija i slajdova prema probi, dopuna „Ograničenja“, završno detaljno objašnjenje
-  svega (Lukina odluka od 29.11.), dve probne odbrane, završna provera.
+Stanje 11.12: od 1.12. se ništa nije menjalo. Luka još nije radio probu uživo, nije snimio rezervni snimak i
+nije ažurirao alat. Kolege još nisu poslale nijednu izmenu. Cilj „sve gotovo do 15.12.“ više nije realan;
+novi raspored vežbanja je u vodiču (odeljak 8) i vodi do 21.12.
+
+- Na Luki: (1) odluka o verziji alata (preporuka: ne ažurirati do posle odbrane; ako ažurira, odmah, pa da
+  ponovo proverim ekran); (2) tri probe demonstracije 11. i 12.12. i povratna informacija o pet stvari koje
+  nisam mogao da proverim (prelaz Cmd+Tab iz slajdova, pomeranje plana, broj upita u koracima 3 i 4, trajanje);
+  (3) snimak do 17.12; (4) objava repozitorijuma i link na Teams do 21.12.
+- Na meni posle prve probe: ispravke vodiča, scenarija i slajdova; dopuna „Ograničenja“; završno objašnjenje
+  svega; probne odbrane; završna provera pred objavu.
+
+Poznate neusklađenosti koje treba rešiti pre objave:
+- Beleške slajda 7 u `.pptx` i u `prezentacija/beleske.md` kažu „moram da pređem u Manual“; na verziji 2.1.197
+  sesija već počinje u ručnom režimu. U vodiču je ispravljen tekst. Uskladiti pri sledećem pravljenju slajdova.
+- Slajd 7 za ručni režim prikazuje `manual mode on`; na 2.1.197 statusna linija u tom režimu nema naziv.
+- U vodiču piše da su cene proverene „28.11. i ponovo pred odbranu“; ponovna provera još nije urađena (plan: 20.12.).
 
 ## Proveriti pre objave repozitorijuma
 
@@ -188,6 +204,10 @@ Grane: `main` (sve osim rešenja), `referentno-resenje` (rešenje za učenje i p
   su nove) i ubuduće se ne dodaje. Upotreba AI-ja je i dalje navedena u README-u, kako pravila traže.
   Rezervna kopija stare istorije: `~/Faks/NSI-LS-rezerva-pre-prepisivanja-2026-11-30.bundle` (van repozitorijuma).
   Komit koji agent napravi na demonstraciji i dalje će imati taj red; to je podrazumevano ponašanje alata.
+- **Alat se pokreće uživo, na početku demonstracije** (izmena 11.12; ranije je bio pokrenut u pripremi):
+  pokretanje je deo teme „prvi koraci“ i traje oko 5 sekundi.
+- **Nastup na preslikanom ekranu (Mirror), sa odštampanim vodičem**, umesto prikaza za govornika: na laptopu se
+  vidi isto što i na platnu, što je važnije za demonstraciju od beleški na ekranu.
 - **Probe na privremenoj grani `proba`, ne `git reset --hard pocetak`.** Reset bi obrisao kasnije komitove
   (README, prezentaciju). Tag `pocetak` ostaje samo kao oznaka za pregled.
 - **`httpx2` umesto `httpx`.** Starlette 1.10 uz `httpx` ispisuje upozorenje o zastarelosti pri svakom

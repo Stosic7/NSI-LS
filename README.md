@@ -194,7 +194,8 @@ demonstracije biće u [snimak/](snimak/UPUTSTVO.md).
 Objasni mi ukratko ovaj projekat: čemu služi svaki fajl u app/ i tests/ i kojom komandom se pokreću testovi. Ništa ne menjaj.
 ```
 
-**Korak 2: isplaniraj.** Pritiskati Shift+Tab dok u statusnoj liniji ne piše `plan mode on`, pa uneti:
+**Korak 2: isplaniraj.** Pritiskati Shift+Tab dok u statusnoj liniji ne piše `plan mode on` (broj pritisaka
+zavisi od verzije), pa uneti:
 
 ```text
 Hoću da GET /tasks dobije dva opciona query parametra:
@@ -205,7 +206,8 @@ Filtriranje stavi u TaskStorage.list_all u app/storage.py, a u app/main.py samo 
 Testove dodaj u tests/test_tasks.py. Postojeće testove i README.md ne menjaj.
 ```
 
-Kad se plan pojavi, izabrati „No, keep planning“ i ispraviti ga:
+Kad se plan pojavi, ne pritiskati Enter (prva opcija odobrava plan u režimu Auto). Izabrati opciju za izmenu
+plana, „No, keep planning“ (u verziji 2.1.197 zove se „Tell Claude what to change“), i ispraviti ga:
 
 ```text
 Dopuni plan sa dva testa: da neispravna vrednost, na primer done=mozda, vraća 422, i da pretraga ne gleda opis (description), samo naslov.

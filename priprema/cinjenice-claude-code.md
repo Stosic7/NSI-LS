@@ -135,6 +135,26 @@ Za komandu `claude` u terminalu i dalje treba zasebna instalacija.
 - Besplatan nivo Ollama Cloud-a postoji, ali tačni limiti nisu potvrđeni. [?]
 - Ovo opisuje Ollama, ne Anthropic. Na ovom računaru nije isprobano (Ollama nije instaliran).
 
+## 13a. Provereno na ovom računaru 11.12.2026. (Claude Code 2.1.197, model Fable 5)
+
+Posmatrano u pravoj interaktivnoj sesiji; nijedan upit nije odobren (svaki je zatvoren tasterom Esc).
+
+| Šta | Kako izgleda na verziji 2.1.197 |
+| --- | --- |
+| Pokretanje | okvir „Welcome back“, verzija, model; može da iskoči dijalog „Try the new fullscreen renderer?“ (Esc) |
+| Početni režim | ručni; u statusnoj liniji piše samo `? for shortcuts`, bez naziva režima |
+| Krug Shift+Tab | ručni → `accept edits on` → `plan mode on` → `auto mode on` → ručni |
+| Nalepljen višeredni prompt | prikazuje se kao `[Pasted text #1 +5 lines]`, uz „paste again to expand“ |
+| Meni posle plana | „1. Yes, and use auto mode“ (strelica je tu), „2. Yes, manually approve edits“, „3. Tell Claude what to change“; ispod: „shift+tab to approve with this feedback“, „ctrl+g to edit in VS Code“ |
+| Ispravka plana | taster 3, tekst se upisuje u red opcije, Enter; dopunjen plan sadrži tražene testove |
+| Upit za izmenu fajla | diff sa brojevima linija, pa „Do you want to make this edit to <fajl>?“: „1. Yes“, „2. Yes, allow all edits during this session (shift+tab)“, „3. No“; „Esc to cancel · Tab to amend“ |
+| Upit za komandu | „Bash command … This command requires approval. Do you want to proceed?“: „1. Yes“, „2. Yes, and don't ask again for: pytest *“, „3. No“ |
+| `!` | u statusnoj liniji „! for shell mode“; posle ispisa komande agent sam doda kratak komentar |
+| `/diff` | „Uncommitted changes (git diff HEAD)“, spisak fajlova, „↑/↓ to select · Enter to view · Esc to close“ |
+| Trajanje | plan za pravi prompt: 31 s; kratak plan: 44 s (sa pomoćnim agentom Explore) |
+
+Nije provereno: ceo tok posle odobravanja plana (koliko upita stiže), jer upite sme da odobri samo korisnik.
+
 ## 14. Ovaj računar (stanje 28.11.2026.)
 
 - `claude --version` → `2.1.197`, instaliran preko npm-a pod Node.js 20 (nvm).

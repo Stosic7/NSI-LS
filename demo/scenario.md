@@ -2,6 +2,9 @@
 
 Šta radim, šta kucam i šta govorim. Tačan tekst promptova je u [promptovi.md](promptovi.md).
 
+> Detaljna verzija za vežbanje, sa tačnim tasterima i prikazima ekrana, je
+> [../priprema/vodic-za-nastup.pdf](../priprema/vodic-za-nastup.pdf) (provereno 11.12.2026. na verziji 2.1.197).
+>
 > Stanje: nacrt od 29.11.2026. Promptovi su jednom isprobani bez interaktivnog prikaza (vidi `STANJE.md`,
 > odeljak „Ograničenja zabeležena u probama“): agent je radio oko 2 min 50 s, što ostavlja oko 4 minuta za
 > govor, čitanje i odobravanje. Vremena i izgled ekrana još nisu izmereni uživo.
@@ -14,8 +17,10 @@ git switch main
 git switch -c proba
 source .venv/bin/activate
 pytest -q
-claude
 ```
+
+Alat (`claude`) se pokreće uživo, na početku demonstracije. Ako pri pokretanju iskoči dijalog
+„Try the new fullscreen renderer?“, zatvara se tasterom Esc.
 
 - `pytest -q` mora da ispiše `12 passed`. Ako ne ispiše, ne počinji uživo; pusti snimak.
 - VS Code: levo stablo fajlova, dole terminal preko pola ekrana, font terminala bar 18.
@@ -34,7 +39,8 @@ trebati da sam proveri svoj rad.“
 
 ## Korak 2: Isplaniraj (1:00 – 3:00)
 
-**Radim:** Shift+Tab dok ne piše `plan mode on`. Nalepim prompt 2.
+**Radim:** Shift+Tab dok ne piše `plan mode on` (na verziji 2.1.197 dva pritiska). Nalepim prompt 2; u terminalu
+se prikazuje skraćeno, kao `[Pasted text #1 +5 lines]`, pa ceo tekst pokazujem u editoru.
 
 **Govorim, dok menjam režim:** „Shift+Tab menja režim rada. U ovom režimu sme da čita i istražuje, ali ne sme
 da menja kod. Prvo hoću plan.“
@@ -42,8 +48,8 @@ da menja kod. Prvo hoću plan.“
 **Govorim, dok piše plan:** „Prompt je namerno precizan: koji parametri, koji fajl, gde idu testovi i šta ne
 sme da dira. Što je zahtev precizniji, rezultat je predvidljiviji.“
 
-**Radim, kad se plan pojavi:** pročitam ga naglas u dve rečenice. Izaberem „No, keep planning“ i nalepim
-prompt 2a.
+**Radim, kad se plan pojavi:** ne pritiskam Enter (strelica je na „Yes, and use auto mode“) ni Shift+Tab (odobrava
+plan). Pročitam plan naglas u dve rečenice, pritisnem taster 3, „Tell Claude what to change“, i nalepim prompt 2a.
 
 **Govorim:** „Plan je dobar, ali fale mu dva granična slučaja: šta ako neko pošalje done=mozda, i da li
 pretraga gleda opis. Plan je jeftino ispraviti. Kod je skuplje.“
@@ -52,7 +58,8 @@ pretraga gleda opis. Plan je jeftino ispraviti. Kod je skuplje.“
 
 ## Korak 3: Implementiraj (3:00 – 5:30)
 
-**Radim:** izaberem „Yes, manually approve edits“. Za svaku izmenu pogledam diff i prihvatim.
+**Radim:** pritisnem taster 2, „Yes, manually approve edits“. Za svaku izmenu pogledam diff i prihvatim (Enter
+na „1. Yes“). Isto za upit da pokrene `pytest`.
 
 **Govorim, na izmeni u `app/storage.py`:** „Crveno je obrisano, zeleno dodato. Ovde gledam jednu stvar:
 da piše `is not None`. Da piše samo `if done`, vrednost false bi značila ‚bez filtera‘ i dobio bih sve zadatke.“
@@ -105,8 +112,9 @@ Ako je ostalo nekomitovanih izmena, pre toga `git restore .` i `git clean -fd`.
 
 ## Šta još treba proveriti u probama uživo
 
-- Koliko puta treba pritisnuti Shift+Tab do `plan mode on` (zavisi od početnog režima i verzije).
-- Tačan tekst opcija na upitu za izmenu fajla i gde se diff prikazuje (terminal ili VS Code).
+- Koliko upita za izmenu i za komande stiže u koracima 3 i 4.
+- Da li plan može da se pomera, da se vidi i donji deo sa testovima.
+- Prelaz Cmd+Tab iz prikaza slajdova u VS Code i nazad.
 - Da li `/diff` izgleda čitljivo na projektoru.
 - Da li agent pri istraživanju čita i `demo/`, `priprema/` i `STANJE.md`, i koliko to usporava prvi korak.
 - Stvarno trajanje svakog koraka, sa štopericom.
