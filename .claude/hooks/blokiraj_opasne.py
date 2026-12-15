@@ -63,10 +63,13 @@ def opasan_rm(argumenti):
             break
         if arg == "--recursive":
             return True
-        if arg.startswith("-") and not arg.startswith("--"):
-            # kratke opcije mogu biti spojene: -rf, -fr, -Rf, -rv
-            if "r" in arg or "R" in arg:
-                return True
+        # kratke opcije mogu biti spojene: -rf, -fr, -Rf, -rv
+        if (
+            arg.startswith("-")
+            and not arg.startswith("--")
+            and ("r" in arg or "R" in arg)
+        ):
+            return True
     return False
 
 
@@ -116,7 +119,7 @@ def main():
         podaci = json.load(sys.stdin)
         komanda = podaci["tool_input"]["command"]
         razlog = razlog_blokade(komanda)
-    except Exception as greska:
+    except Exception as greska:  # noqa: BLE001 (namerno: svaka greška mora da blokira)
         # Izlazni kod 1 bi propustio komandu, zato greška u proveri znači blokadu.
         print(
             f"Blokirano hook-om blokiraj_opasne.py: komanda nije mogla da se proveri "

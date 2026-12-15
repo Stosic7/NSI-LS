@@ -1,0 +1,7 @@
+# Podešavanja za ruff (formater i linter). Hook .claude/hooks/formatiraj_i_lintuj.py
+# pokreće ruff posle svake izmene, sa --fix, pa ruff sam menja kod: zato pravila
+# moraju biti zapisana u projektu, a ne zavisiti od računara.
+
+# Projekat mora da radi na Python-u 3.10+ (vidi README). Bez ovoga ruff
+# pretpostavlja 3.11 i predlaže kod koji na 3.10 ne radi (npr. datetime.UTC).
+target-version = "py310"

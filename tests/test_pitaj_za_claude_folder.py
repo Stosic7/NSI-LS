@@ -23,6 +23,7 @@ def pokreni_hook(ulaz, projekat):
     okruzenje = {**os.environ, "CLAUDE_PROJECT_DIR": str(projekat)}
     return subprocess.run(
         [sys.executable, str(SKRIPTA)],
+        check=False,  # izlazni kod proveravamo sami (0 ili 2)
         input=ulaz,
         capture_output=True,
         text=True,

@@ -21,6 +21,7 @@ def pokreni_hook(ulaz):
     """Pokreće skriptu sa datim tekstom na standardnom ulazu."""
     return subprocess.run(
         [sys.executable, str(SKRIPTA)],
+        check=False,  # izlazni kod proveravamo sami (0 ili 2)
         input=ulaz,
         capture_output=True,
         text=True,
@@ -30,7 +31,11 @@ def pokreni_hook(ulaz):
 
 def proveri_komandu(komanda):
     """Pravi JSON kakav šalje Claude Code pre Bash komande i pokreće hook."""
-    ulaz = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": komanda}}
+    ulaz = {
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "tool_input": {"command": komanda},
+    }
     return pokreni_hook(json.dumps(ulaz))
 
 

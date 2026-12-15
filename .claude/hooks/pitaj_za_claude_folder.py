@@ -29,7 +29,9 @@ def u_claude_folderu(putanja, projekat):
     claude_folder = os.path.realpath(os.path.join(projekat, ".claude"))
     # Ako je putanja već apsolutna, join vraća nju samu; relativna se računa od projekta.
     puna_putanja = os.path.realpath(os.path.join(projekat, putanja))
-    return puna_putanja == claude_folder or puna_putanja.startswith(claude_folder + os.sep)
+    return puna_putanja == claude_folder or puna_putanja.startswith(
+        claude_folder + os.sep
+    )
 
 
 def odluka_pitaj(razlog):
@@ -55,7 +57,7 @@ def main():
             f"Hook pitaj_za_claude_folder.py: izmena fajla {putanja} menja podešavanja ili "
             "hook-ove projekta (ograde koje ograničavaju agenta). Pročitaj izmenu pre odobravanja."
         )
-    except Exception as greska:
+    except Exception as greska:  # noqa: BLE001 (namerno: svaka greška mora da pita)
         # Ako ne može da proveri putanju, radije pita nego da propusti.
         razlog = (
             f"Hook pitaj_za_claude_folder.py nije mogao da proveri putanju ({greska}), "
