@@ -23,6 +23,19 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/formatiraj_i_lintuj.py",
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      }
     ]
   }
 }

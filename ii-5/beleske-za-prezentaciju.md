@@ -180,3 +180,85 @@ Literatura: *hooks* (referenca), PreToolUse: `permissionDecision` sa vrednostima
 Usput: u istoj probi Claude Code je posle izmene `main.py` pitao „Allow reading from main.py?“. To pitanje
 nije od našeg hook-a (hook je samo za Edit i Write, a u pitanju nema našeg razloga); dolazi iz pravila
 dozvola samog Claude Code-a.
+
+## Hook 2: formater i linter posle svake izmene (15.12.2026.)
+
+**Šta radi:** `.claude/hooks/formatiraj_i_lintuj.py`, prijavljen u `.claude/settings.json` kao **PostToolUse**
+sa matcher-om `Edit|Write`, `timeout: 30` i `onFailure: "block"`. Posle svake izmene `.py` fajla iz projekta:
+
+1. `ruff check --fix`: sam ispravi ono što ume (npr. nekorišćen import);
+2. `ruff format`: sredi izgled koda;
+3. ako je ostao problem koji ruff ne ume sam da reši (npr. nedefinisana promenljiva, greška u sintaksi),
+   izlazni kod 2 i ispis ruff-a na stderr → agent ga vidi i ispravlja.
+
+Fajlove koji nisu `.py`, i fajlove van projekta, ne dira.
+
+**Redosled je bitan:** kad prvo ide `format`, pa `check --fix`, posle brisanja importa ostane višak praznog
+reda. Zato prvo `check --fix`, pa `format`.
+
+**Razlika u odnosu na PreToolUse:** izlazni kod 2 ovde **ne sprečava** izmenu, jer je ona već upisana.
+*hooks* (referenca) za PostToolUse: „Shows stderr to Claude; the tool already ran“. *hooks-guide* ima isti
+primer, formater posle `Edit|Write` (za JavaScript, prettier).
+
+**Odluke:**
+
+- **ruff** jer jedan alat radi i formater i linter za Python i brz je (pokreće se posle svake izmene).
+  `ruff==0.17.7` je u `requirements.txt`.
+- **`ruff.toml` sa `target-version = "py310"`.** Hook pokreće `--fix`, tj. ruff **sam menja kod**. Bez ovog
+  podešavanja ruff pretpostavlja Python 3.11 i prepravio bi `timezone.utc` u `UTC` u `app/storage.py`, što ne
+  radi na 3.10 (README traži 3.10+). Hook koji sam menja kod mora imati pravila zapisana u projektu.
+- **Ako ruff nije instaliran:** hook to javlja agentu (kod 2), ne preskače tiho. Isti princip kao `onFailure`:
+  ograda ne sme da ćuti kad ne radi.
+- **Gde hook traži ruff:** u aktiviranom okruženju, pa u `.venv` u korenu projekta (kako kaže README).
+  Okruženje je zato premešteno iz `app/.venv` u `.venv`, pa hook radi i kad se Claude Code pokrene bez
+  aktiviranog okruženja (npr. iz VS Code-a).
+
+**Testovi:** `tests/test_formatiraj_i_lintuj.py` (9 testova), svaki u privremenom mini-projektu sa kopijom
+`ruff.toml`: formatiranje, samostalna ispravka importa, prijava F821 i greške u sintaksi, fajl koji nije
+Python, fajl van projekta, ruff nije instaliran, pokvaren JSON, upis u podešavanja. Ukupno: 66 passed.
+
+### Proba uživo (15.12.2026, Claude Code 2.1.348, terminal, bez aktiviranog okruženja, režim Accept edits)
+
+**Proba 1, formatiranje.** Prompt: dodaj na kraj `app/main.py` „tačno ovaj kod, slovo po slovo, bez ikakvog
+sređivanja“ (ruta `/tasks/count`, jednostruki navodnici, višak razmaka).
+
+- Hook je odmah sredio kod: dvostruki navodnici, razmaci oko `->`, bez viška razmaka u zagradama, dve prazne
+  linije ispred funkcije. Agent nije dobio nikakvu poruku (kod 0).
+- Agent je posle toga video sređen fajl i sam opisao šta je hook promenio. Bojazan da će agentova „slika“
+  fajla zastareti se nije obistinila.
+- **Nalaz:** agent je primetio da ruta `/tasks/count` **ne bi radila**: FastAPI bi zahtev uputio na
+  `/tasks/{task_id}` i vratio 422. Hook je sredio izgled, ruff nije našao ništa, a kod ipak ne radi.
+  **Formater i linter ne proveravaju da li program radi ono što treba**; to proveravaju testovi i čovek.
+
+**Proba 2, greška koju ruff ne ume sam da reši.** Prompt: „tačno ovaj kod, slovo po slovo“, ruta `/stats/oldest`
+koja vraća nedefinisano `najstariji`.
+
+- Hook je sredio format i prijavio grešku. U Claude Code-u: „PostToolUse:Edit hook reported a problem“, pa
+  naš tekst sa `app/main.py:56:12: F821 Undefined name 'najstariji'`.
+- **Nalaz:** agent grešku **nije ispravio**, nego je pitao šta da radi. Razlog: korisnik je tražio „tačno ovaj
+  kod“, a hook ispravku; agent je odmerio ta dva zahteva i pitao čoveka umesto da izmišlja.
+- Posle odgovora („neka vraća najstariji zadatak po `created_at`, a ako nema nijednog, `null`“) agent je
+  ispravio funkciju, hook se pokrenuo ponovo i **ćutao**. Krug je zatvoren: greška → poruka hook-a → ispravka →
+  hook ćuti. Agent je usput sam isprobao rutu i pokrenuo testove, i napisao da za novu rutu još nema testa.
+
+**Proba 3, fajl koji nije Python.** Prompt: dodaj u `README.md` red `x=1`. Hook nije uradio ništa, `x=1` je
+ostao nesređen. Kako i treba.
+
+Posle proba: `git restore app/main.py README.md`.
+
+**Poruka za publiku:**
+
+> Hook garantuje da će se provera **izvršiti** i da će agent **dobiti rezultat**. Ne garantuje šta će agent
+> sa rezultatom uraditi: poruka hook-a je povratna informacija, a ne naredba, i agent je odmerava zajedno sa
+> ostalim uputstvima.
+
+**Ograničenja (za README):**
+
+- Poruka hook-a nije naredba: agent je može odložiti ili pitati korisnika (proba 2). Ako greške ruff-a moraju
+  biti rešene pre kraja, potreban je Stop hook koji ne pušta agenta da završi dok ih ima.
+- Formater i linter ne hvataju logičke greške (proba 1: ruta koja ne radi). To rade testovi.
+- Hook gleda samo izmene napravljene alatima Edit i Write. *hooks-guide*: „Claude can also create or modify
+  files by running shell commands“; takve izmene ne prolaze kroz formater.
+- Bez instaliranog ruff-a hook posle svake izmene javlja grešku (vidljivo, ali smeta dok se ne instalira).
+- Ruff 0.17.7 podrazumevano proverava 409 pravila (provereno sa `ruff check --show-settings`). Šta tačno
+  hook traži zavisi od verzije ruff-a, zato je verzija zakucana u `requirements.txt`.

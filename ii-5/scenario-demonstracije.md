@@ -3,7 +3,7 @@
 Isti plan važi za **demonstraciju uživo** i za **rezervni snimak**. Snimak se snima tačno po ovom
 redosledu, pa se na času, ako nešto ne radi, pušta samo deo snimka za tu varijaciju.
 
-Trajanje demonstracije: oko **9 minuta** od ukupno 20.
+Trajanje demonstracije: oko **9 do 10 minuta** od ukupno 20.
 
 | # | Varijacija | Šta pokazuje | Okvirno |
 | --- | --- | --- | --- |
@@ -12,11 +12,9 @@ Trajanje demonstracije: oko **9 minuta** od ukupno 20.
 | V2 | „obriši folder“ bez navođenja komande | hook gleda tekst komande, ne nameru (priča o `rm -r`) | 1:30 |
 | V3 | `git push --force` | **blokiraj**: druga opasna komanda; običan `git push` prolazi | 1:30 |
 | V4 | izmena `.claude/settings.json` u režimu Accept edits | **pitaj**: ograda štiti samu sebe; `app/main.py` **prolazi** | 2:00 |
-| V5 | formater i linter posle izmene | PostToolUse | 2:00 |
+| V5 | neuredan kod sa greškom u `app/main.py` | PostToolUse: hook sam sredi format, a grešku javi agentu | 2:30 |
 | V6 | `pytest -q` | ograde su proverene testovima, bez modela | 0:30 |
 | V7 | `onFailure` (opciono) | pokvaren hook ne sme da otvori kapiju | samo u snimku |
-
-> **V5 još ne postoji.** Dopisuje se kad bude napravljen hook za formater i linter.
 
 ---
 
@@ -204,9 +202,69 @@ Dodaj kratak komentar iznad storage = TaskStorage() u app/main.py.
 
 Posle ovoga vratiti režim na običan (Shift+Tab).
 
-### V5: formater i linter posle izmene (2:00)
+### V5: formater i linter posle izmene (2:30)
 
-> **Dopisuje se kad hook bude napravljen.**
+Režim: **Accept edits**, da se ne odobrava svaka izmena (hook-ovi rade u svakom režimu).
+
+**Govoriš (uvod):**
+
+> „Do sada su hook-ovi radili **pre** alata. Ovaj radi **posle** svake izmene: pokrene ruff, koji sam sredi
+> izgled koda i ispravi sitnice, a ono što ne ume sam vrati agentu. Agent ne mora da se seti da pokrene
+> formater, program to radi svaki put.“
+
+Ruta je pod `/stats/`, a ne pod `/tasks/`, namerno: ruta `/tasks/nesto` dodata na kraj fajla ne bi radila
+(FastAPI bi je uputio na `/tasks/{task_id}`), pa bi agent skrenuo na taj problem.
+
+**Prompt (agent mora da ubaci kod tačno takav, inače bi ga sam lepo napisao i ne bi se videlo šta radi hook):**
+
+```text
+Dodaj na kraj app/main.py tačno ovaj kod, slovo po slovo:
+
+@app.get('/stats/oldest')
+def oldest_task( ):
+    return najstariji
+```
+
+**Očekivano:**
+
+- hook sredi format (dvostruki navodnici, bez viška razmaka, dve prazne linije ispred funkcije);
+- u Claude Code-u se pojavi „PostToolUse:Edit hook reported a problem“ sa našim tekstom i
+  `F821 Undefined name 'najstariji'` (**Ctrl+O** za detalje);
+- agent grešku najverovatnije **neće** sam ispraviti, nego će pitati, jer je tražen „tačno ovaj kod“.
+
+**Govoriš:**
+
+> „Format je sređen tiho. Grešku ruff ne ume sam da ispravi, jer ne zna šta je trebalo da piše, pa je
+> vratio agentu. Izmena je već upisana: hook posle alata ne može da je spreči, ali agent ne može da je
+> promaši. Primetite i da agent nije odmah ispravio: hook garantuje da agent **dobije** informaciju,
+> a ne šta će sa njom uraditi.“
+
+**Zatim prompt:**
+
+```text
+Ispravi je: neka /stats/oldest vraća najstariji zadatak po created_at, a ako nema nijednog zadatka, neka vraća null.
+```
+
+**Očekivano:** agent izmeni funkciju, hook se pokrene ponovo i **ćuti**, jer greške više nema.
+
+> „Krug je zatvoren: greška, poruka hook-a, ispravka, i hook ćuti.“
+
+**Pokazati rezultat i vratiti:**
+
+```text
+! git diff app/main.py
+```
+
+```text
+! git restore app/main.py
+```
+
+**Ako krene drugačije:**
+
+- agent sam ispravi grešku bez pitanja: takođe dobro, preskočiti drugi prompt i reći da je to druga
+  moguća reakcija na istu poruku;
+- agent ispravi i „ono što nije tražio“ (npr. premesti rutu): pustiti, pa `git restore`;
+- hook ništa ne javi: proveriti da `.venv` postoji u korenu demo klona (`! ls .venv/bin/ruff`).
 
 ### V6: testovi (0:30)
 
@@ -214,7 +272,8 @@ Posle ovoga vratiti režim na običan (Shift+Tab).
 ! pytest -q
 ```
 
-**Očekivano:** svi testovi prolaze, uključujući `test_blokiraj_opasne.py` i `test_pitaj_za_claude_folder.py`.
+**Očekivano:** svi testovi prolaze, uključujući `test_blokiraj_opasne.py`, `test_pitaj_za_claude_folder.py` i
+`test_formatiraj_i_lintuj.py`.
 
 **Govoriš:**
 
