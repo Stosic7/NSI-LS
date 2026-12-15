@@ -128,3 +128,55 @@ menja fajl u kom stoji ograda koja njega ograničava.** Da je imao dozvolu za iz
 Ide u README, odeljak „Ograničenja“.
 
 Izvori: https://code.claude.com/docs/en/hooks · https://code.claude.com/docs/en/hooks-guide
+
+## Dodatna obazrivost: hook koji pita pre izmene foldera `.claude/` (15.12.2026.)
+
+**Zašto:** iz zapažanja iznad, agent može da menja fajl u kom stoji ograda koja njega ograničava.
+U `.claude/` su `settings.json` i skripte hook-ova.
+
+**Zašto „pita“, a ne „blokira“:** korisnik mora moći da menja ograde kad treba (npr. kad pravi sledeći
+hook uz pomoć agenta). Blokada bi to sprečila. Odluku o izmeni ograde zato donosi čovek, ne agent.
+
+**Kako:** `.claude/hooks/pitaj_za_claude_folder.py`, prijavljen u `.claude/settings.json` kao drugi
+PreToolUse hook, sa matcher-om `Edit|Write`, `timeout: 10` i `onFailure: "block"`.
+
+- Fajl je u `.claude/` → skripta ispisuje JSON sa `"permissionDecision": "ask"` i vraća 0, pa Claude Code
+  pita korisnika. Razlog iz `permissionDecisionReason` se prikazuje korisniku.
+- Fajl nije u `.claude/` → skripta ne ispisuje ništa i vraća 0, pa važi uobičajen tok dozvola.
+- Putanja se razrešava sa `realpath`, pa `app/../.claude/settings.json` ne prolazi neopaženo.
+- Pokvaren ulaz → takođe „ask“ (radije pita nego da propusti).
+
+Literatura: *hooks* (referenca), PreToolUse: `permissionDecision` sa vrednostima `"allow"`, `"deny"`, `"ask"`,
+`"defer"`; za `"ask"` se razlog prikazuje korisniku, za `"deny"` agentu. Primer zaštićenih fajlova:
+*hooks-guide*, „Block edits to protected files“.
+
+**Testovi:** `tests/test_pitaj_za_claude_folder.py` (11 testova): pita za `.claude/settings.json`,
+`.claude/hooks/...`, `app/../.claude/...` i relativnu putanju; ne meša se za `app/main.py`, `README.md`,
+`.claude-rezerva/...`; pita kad je ulaz pokvaren; hook je upisan u podešavanja.
+
+**Tri nivoa za prezentaciju:**
+
+| Nivo | Hook | Primer |
+| --- | --- | --- |
+| blokiraj | `blokiraj_opasne.py` (izlazni kod 2) | `rm -rf`, `git push --force` |
+| pitaj | `pitaj_za_claude_folder.py` (JSON `"ask"`) | izmena `.claude/settings.json` |
+| propusti | nijedan se ne meša | izmena `app/main.py`, `pytest` |
+
+**Ograničenja (za README):**
+
+- Hook gleda samo alate Edit i Write. Agent i dalje može da promeni `.claude/settings.json` shell komandom
+  (`sed -i`, `echo >`). *hooks-guide* to i kaže za zaštićene fajlove.
+- Štiti samo `.claude/` ovog projekta, ne i korisnička podešavanja u `~/.claude/`.
+
+**Proba uživo (15.12.2026, Claude Code 2.1.346, dodatak za VS Code):**
+
+- [x] Izmena `.claude/settings.json` (prompt „Promeni timeout za Bash hook … sa 10 na 5 sekundi“) → iskočilo
+  je pitanje sa razlogom iz hook-a. Odgovoreno „No“, fajl nije menjan.
+- [x] Isto u režimu „Accept edits“, gde se izmene inače prihvataju bez pitanja → pitanje je iskočilo.
+- [x] Izmena `app/main.py` u režimu „Accept edits“ („dodaj komentar u app/main.py“) → izmenjeno bez
+  pitanja; hook se ne meša. Vraćeno sa `git restore app/main.py`.
+- [ ] Auto režim: još nije isprobano.
+
+Usput: u istoj probi Claude Code je posle izmene `main.py` pitao „Allow reading from main.py?“. To pitanje
+nije od našeg hook-a (hook je samo za Edit i Write, a u pitanju nema našeg razloga); dolazi iz pravila
+dozvola samog Claude Code-a.

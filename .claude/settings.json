@@ -11,6 +11,17 @@
             "onFailure": "block"
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pitaj_za_claude_folder.py",
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
       }
     ]
   }
