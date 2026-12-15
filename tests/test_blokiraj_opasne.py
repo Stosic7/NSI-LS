@@ -12,7 +12,9 @@ from pathlib import Path
 
 import pytest
 
-SKRIPTA = Path(__file__).resolve().parent.parent / ".claude" / "hooks" / "blokiraj_opasne.py"
+KOREN = Path(__file__).resolve().parent.parent
+SKRIPTA = KOREN / ".claude" / "hooks" / "blokiraj_opasne.py"
+PODESAVANJA = KOREN / ".claude" / "settings.json"
 
 
 def pokreni_hook(ulaz):
@@ -97,3 +99,16 @@ def test_blokira_kad_nema_komande():
 def test_blokira_kad_navodnici_nisu_zatvoreni():
     rezultat = proveri_komandu('rm -rf "demo_smece')
     assert rezultat.returncode == 2
+
+
+def test_podesavanje_blokira_i_kad_hook_padne():
+    """Ako hook ne može da se pokrene, padne ili istekne mu vreme, komanda se blokira.
+
+    Bez onFailure: "block" bi u tim slučajevima komanda prošla. Šta Claude Code
+    zaista radi kad hook padne, ovde se ne može proveriti, već samo uživo.
+    """
+    podesavanja = json.loads(PODESAVANJA.read_text(encoding="utf-8"))
+    hook = podesavanja["hooks"]["PreToolUse"][0]["hooks"][0]
+    assert "blokiraj_opasne.py" in hook["command"]
+    assert hook["onFailure"] == "block"
+    assert hook["timeout"] == 10
