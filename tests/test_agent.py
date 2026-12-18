@@ -74,3 +74,9 @@ def test_opcije_agenta_samo_citanje():
     assert opcije.permission_mode == "dontAsk"
     assert opcije.setting_sources == []
     assert opcije.max_budget_usd == 0.5
+
+
+def test_kratko_skracuje_putanju_u_repozitorijumu():
+    puna = str(log_detektiv.KOREN / "app" / "storage.py")
+    assert log_detektiv.kratko({"file_path": puna}) == "app/storage.py"
+    assert log_detektiv.kratko({"putanja": "agent/logovi/pad.log", "od_statusa": 400}) == "agent/logovi/pad.log (od 400)"

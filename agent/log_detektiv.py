@@ -153,6 +153,9 @@ def napravi_opcije(model: str, budzet_usd: float) -> ClaudeAgentOptions:
 def kratko(ulaz: dict) -> str:
     """Kratak opis ulaza alata za ispis na ekranu."""
     vrednost = ulaz.get("file_path") or ulaz.get("putanja") or ulaz.get("pattern") or ulaz.get("path") or ""
+    # Pune putanje skraćujemo na deo unutar repozitorijuma (lakše se čita na projektoru).
+    if vrednost and Path(vrednost).is_absolute() and Path(vrednost).is_relative_to(KOREN):
+        vrednost = Path(vrednost).relative_to(KOREN).as_posix()
     dodatak = f" (od {ulaz['od_statusa']})" if "od_statusa" in ulaz else ""
     return f"{vrednost}{dodatak}"
 
@@ -187,7 +190,9 @@ async def analiziraj(log: str, model: str, budzet_usd: float) -> Path:
         f"Napravljeno: {datetime.now():%d.%m.%Y. %H:%M}, model {model}, ishod: {rezultat.subtype}\n\n"
         f"{izvestaj}\n\n---\n\n"
         f"Koraka (poziva modela): {rezultat.num_turns} · trajanje {rezultat.duration_ms / 1000:.0f} s · "
-        f"ulaznih tokena {upotreba.get('input_tokens', 0)} (+ iz keša {upotreba.get('cache_read_input_tokens', 0)}) · "
+        f"ulaznih tokena {upotreba.get('input_tokens', 0)} "
+        f"(+ upisano u keš {upotreba.get('cache_creation_input_tokens', 0)}, "
+        f"+ pročitano iz keša {upotreba.get('cache_read_input_tokens', 0)}) · "
         f"izlaznih {upotreba.get('output_tokens', 0)} · cena {cena:.4f} USD\n",
         encoding="utf-8",
     )

@@ -93,7 +93,7 @@ def sazetak(putanja: str) -> str:
     return "\n".join(redovi)
 
 
-def greske(putanja: str, od_statusa: int = 500, najvise: int = 5) -> str:
+def greske(putanja: str, od_statusa: int = 500, najvise: int = 10) -> str:
     """Zahtevi sa statusom >= od_statusa, sa poslednjim redovima traceback-a."""
     zapisi, _ = ucitaj(putanja)
     nadjeni = [z for z in zapisi if z.get("status", 0) >= od_statusa]
