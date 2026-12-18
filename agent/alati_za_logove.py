@@ -13,9 +13,14 @@ Funkcije ne znaju ništa o Agent SDK-u, pa se testiraju običnim pytest-om
 import json
 import re
 from collections import Counter, defaultdict
+from datetime import datetime
 from pathlib import Path
 
 KOREN = Path(__file__).resolve().parent.parent
+# Endpoint čiji je najsporiji zahtev duži od ovoga dobija u sažetku i trend trajanja.
+PRAG_SPOROSTI_MS = 1000
+BROJ_INTERVALA = 5
+
 # Agent sme da otvori samo logove iz ovih foldera.
 DOZVOLJENI_FOLDERI_ZA_LOGOVE = [KOREN / "agent" / "logovi", KOREN / "logs"]
 
@@ -54,7 +59,7 @@ def endpoint(zapis: dict) -> str:
 
 
 def sazetak(putanja: str) -> str:
-    """Pregled celog loga: period, statusi, endpoint-i, klijenti, najsporiji zahtevi."""
+    """Pregled celog loga: period, statusi, endpoint-i, klijenti, najsporiji zahtevi i trend trajanja."""
     zapisi, neispravni = ucitaj(putanja)
     if not zapisi:
         return "Log je prazan."
@@ -90,7 +95,46 @@ def sazetak(putanja: str) -> str:
     redovi += ["", "Pet najsporijih zahteva:"]
     for z in sorted(zapisi, key=lambda z: -z.get("trajanje_ms", 0))[:5]:
         redovi.append(f"  {z.get('vreme')} {endpoint(z)} {z.get('trajanje_ms')} ms (zahtev {z.get('zahtev_id')})")
+
+    redovi += [""] + trend_trajanja(zapisi, po_endpointu)
     return "\n".join(redovi)
+
+
+def _vreme(zapis: dict) -> datetime:
+    """'2026-12-16T09:00:01.250Z' -> datetime (fromisoformat u Pythonu 3.11 ne prima 'Z')."""
+    return datetime.fromisoformat(zapis["vreme"].replace("Z", "+00:00"))
+
+
+def trend_trajanja(zapisi: list[dict], po_endpointu: dict[str, list[dict]]) -> list[str]:
+    """Za spore endpoint-e: prosek i max trajanja u svakom od BROJ_INTERVALA jednakih delova loga.
+
+    Tako se vidi da li je sporost rasla postepeno (zavisi od količine podataka)
+    ili je nastala naglo, u jednom trenutku (npr. posle nove verzije koda).
+    """
+    spori = [ime for ime, lista in po_endpointu.items()
+             if max(z.get("trajanje_ms", 0) for z in lista) > PRAG_SPOROSTI_MS]
+    if not spori:
+        return [f"Trend trajanja: nijedan endpoint nema zahtev sporiji od {PRAG_SPOROSTI_MS} ms."]
+
+    pocetak, kraj = _vreme(zapisi[0]), _vreme(zapisi[-1])
+    duzina = (kraj - pocetak) / BROJ_INTERVALA
+    redovi = [f"Trend trajanja (log podeljen na {BROJ_INTERVALA} jednakih intervala; broj | prosek ms | max ms):"]
+    for ime in spori:
+        redovi.append(f"  {ime}:")
+        intervali = defaultdict(list)
+        for z in po_endpointu[ime]:
+            # Redni broj intervala; poslednji zapis pada tačno na kraj, pa ga vraćamo u poslednji interval.
+            i = min(int((_vreme(z) - pocetak) / duzina), BROJ_INTERVALA - 1)
+            intervali[i].append(z.get("trajanje_ms", 0))
+        for i in range(BROJ_INTERVALA):
+            od = (pocetak + i * duzina).strftime("%H:%M:%S")
+            do = (pocetak + (i + 1) * duzina).strftime("%H:%M:%S")
+            trajanja = intervali.get(i, [])
+            if trajanja:
+                redovi.append(f"    {od}-{do}: {len(trajanja)} | {sum(trajanja) / len(trajanja):.1f} | {max(trajanja):.1f}")
+            else:
+                redovi.append(f"    {od}-{do}: 0 | - | -")
+    return redovi
 
 
 def greske(putanja: str, od_statusa: int = 500, najvise: int = 10) -> str:

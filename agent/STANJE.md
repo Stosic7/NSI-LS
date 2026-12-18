@@ -36,9 +36,10 @@ Poslednja izmena: 18.12.2026.
 - `agent/alati_za_logove.py`: sažetak i izdvajanje grešaka (obične funkcije).
 - `agent/log_detektiv.py`: agent (Read/Grep/Glob + 2 sopstvena alata, `dontAsk`, hook koji brani `.env`, `.git`, `.venv`
   i sve van repozitorijuma, budžet 0,50 USD, izveštaj u `agent/izvestaji/`).
-- Testovi: `tests/test_logovanje.py` (8), `tests/test_agent.py` (18 slučajeva). Ukupno sa testovima II-1: 38/38 prolazi
-  na Python 3.11 i 3.13 (Linux). Na Windows-u (Python 3.11.0) 18.12. prošlo 37/37, pre dodavanja 38. testa.
-- Komit `a7181b0` na grani `ii-7-agent-sdk`, poslat na GitHub 18.12.
+- Testovi: `tests/test_logovanje.py` (8), `tests/test_agent.py` (20 slučajeva). Ukupno sa testovima II-1: 40/40 prolazi
+  na Python 3.11 i 3.13 (Linux). Na Windows-u (Python 3.11.0) 18.12. prošlo 40/40 (jedino upozorenje dolazi iz paketa FastAPI, ne iz našeg koda).
+- Komitovi na grani `ii-7-agent-sdk`: `a7181b0` (kod), `6328f12` (prva tri izveštaja i ispravke), poslati na GitHub 18.12.
+- 18.12. popodne: `sazetak_loga` dobio trend trajanja (log podeljen na 5 intervala, samo za endpoint-e sporije od 1000 ms).
 
 ## Pokretanja agenta
 
@@ -47,12 +48,13 @@ Poslednja izmena: 18.12.2026.
 | 18.12. 11:29 | pad | claude-sonnet-5-5 | success | 6 | 17 s | 0,0445 USD | Da: `app/storage.py:41`, sva vremena i ID-jevi zahteva provereni u logu |
 | 18.12. 11:48 | usporenje | claude-sonnet-5-5 | success | 8 | 23 s | 0,0478 USD | Da: `list_all()` u `app/storage.py:28–31`; brojke tačne; „oko 80 zadataka“ je njegova procena (stvarno 82), sam je naveo da je procena |
 | 18.12. 11:49 | los_klijent | claude-sonnet-5-5 | success | 4 | 18 s | 0,0257 USD | Da: „uzrok je kod klijenta, servis ne treba menjati“; nije čitao kod jer nema traceback-a |
+| 18.12. 13:06 | usporenje (sa trendom) | claude-sonnet-5-5 | success | 8 | 22 s | 0,0493 USD | Da; trend iz alata preuzet tačno kao dokaz („raste monotono kroz svih pet intervala“), linije `app/storage.py:27–32` tačne |
 
-Ukupno za tri pokretanja: 0,118 USD (prosek oko 0,04 USD po pokretanju).
+Ukupno za četiri pokretanja: 0,168 USD (prosek oko 0,04 USD po pokretanju).
 
 Uočene sitne netačnosti (za odeljak „Ograničenja“):
 - los_klijent: tvrdi da je među pet najsporijih zahteva samo jedan neuspešan (12872361), a alat je prikazao tri (još 3480525d i eb9919a5, oba 404).
-- usporenje: rast trajanja zaključuje samo iz proseka i pet najsporijih zahteva; alat ne prikazuje trend kroz vreme (agent je to sam naveo).
+- usporenje: rast trajanja zaključuje samo iz proseka i pet najsporijih zahteva; alat ne prikazuje trend kroz vreme (agent je to sam naveo). → dodat trend trajanja u `sazetak_loga`; u ponovljenom pokretanju (13:06) agent trend navodi kao dokaz.
 - usporenje i pad: agent čita komentar „KVAR (tema II-7)“ i `app/kvarovi.py`, pa deo nalaza dolazi iz oznake, ne samo iz istrage.
 
 Zapažanja posle prvog pokretanja (ispravljeno 18.12.):

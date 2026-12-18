@@ -73,7 +73,8 @@ Odgovori isključivo izveštajem na srpskom jeziku, latinicom, sa slovima č, ć
 
 # --- Sopstveni alati: omotači oko običnih funkcija iz alati_za_logove.py ---------
 
-@tool("sazetak_loga", "Pregled log fajla: period, statusi, endpoint-i, klijenti i najsporiji zahtevi.",
+@tool("sazetak_loga", "Pregled log fajla: period, statusi, endpoint-i, klijenti, najsporiji zahtevi "
+      "i trend trajanja sporih endpoint-a kroz vreme.",
       {"putanja": str})
 async def sazetak_loga(args: dict) -> dict:
     try:

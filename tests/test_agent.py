@@ -22,6 +22,19 @@ def test_sazetak_pad():
     assert "PATCH /tasks/{id}" in tekst
 
 
+def test_trend_usporenje_raste_kroz_vreme():
+    tekst = alati.sazetak("agent/logovi/usporenje.log")
+    deo = tekst.split("GET /tasks:\n")[1].splitlines()[: alati.BROJ_INTERVALA]
+    proseci = [float(red.split("|")[1]) for red in deo]
+    assert len(proseci) == alati.BROJ_INTERVALA
+    assert proseci == sorted(proseci)  # svaki interval sporiji od prethodnog
+    assert proseci[0] < 1000 < 10000 < proseci[-1]
+
+
+def test_trend_pad_nema_sporih_endpointa():
+    assert "nijedan endpoint nema zahtev sporiji od 1000 ms" in alati.sazetak("agent/logovi/pad.log")
+
+
 def test_greske_pad_sadrze_mesto_u_kodu():
     tekst = alati.greske("agent/logovi/pad.log")
     assert "Zahteva sa statusom >= 500: 5" in tekst
