@@ -2,11 +2,13 @@
 
 from fastapi import FastAPI, HTTPException, Response, status
 
+from app.logovanje import dodaj_logovanje
 from app.models import Task, TaskCreate, TaskUpdate
 from app.storage import TaskStorage
 
 app = FastAPI(title="Zadaci", version="1.0.0")
 storage = TaskStorage()
+dodaj_logovanje(app)  # tema II-7: svaki zahtev se beleži u logs/app.log
 
 
 @app.get("/health")

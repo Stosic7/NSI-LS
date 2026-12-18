@@ -1,0 +1,4 @@
+# Paketi servisa (tema II-1) i, dodatno, paketi agenta (tema II-7).
+-r ../requirements.txt
+claude-agent-sdk==0.2.198
+python-dotenv==1.2.4

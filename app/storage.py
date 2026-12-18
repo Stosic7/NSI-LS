@@ -2,6 +2,8 @@
 
 from datetime import datetime, timezone
 
+from app import sat
+from app.kvarovi import kvar_aktivan
 from app.models import Task, TaskCreate, TaskUpdate
 
 
@@ -23,13 +25,22 @@ class TaskStorage:
         return task
 
     def list_all(self) -> list[Task]:
+        if kvar_aktivan("usporenje"):
+            # KVAR (tema II-7): simulira algoritam čije vreme raste sa kvadratom
+            # broja zadataka. Sa 10 zadataka to je 0,2 s, sa 50 već 5 s.
+            sat.spavaj(0.002 * len(self._tasks) ** 2)
         return list(self._tasks.values())
 
     def get(self, task_id: int) -> Task | None:
         return self._tasks.get(task_id)
 
     def update(self, task_id: int, data: TaskUpdate) -> Task | None:
-        task = self._tasks.get(task_id)
+        if kvar_aktivan("pad"):
+            # KVAR (tema II-7): [] umesto .get() baca KeyError za nepostojeći id,
+            # pa servis vraća 500 umesto 404.
+            task = self._tasks[task_id]
+        else:
+            task = self._tasks.get(task_id)
         if task is None:
             return None
         # exclude_unset: uzimamo samo polja koja je klijent zaista poslao
