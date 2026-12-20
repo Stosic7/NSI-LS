@@ -246,8 +246,12 @@ Tokom proba je primećeno da agent, kada ga hook blokira, otvara fajl `.claude/s
 „popravi“. Agent, dakle, može da menja upravo ona podešavanja koja ga ograničavaju. Hook
 `pitaj_za_claude_folder.py` zato pre svake izmene fajla proverava da li se fajl nalazi u folderu `.claude/`.
 
-Ako se nalazi, hook vraća odluku `ask` u JSON formatu, pa Claude Code pita korisnika da li dozvoljava izmenu, i
-to čak i u režimu u kom se izmene inače prihvataju bez pitanja. Hook namerno ne zabranjuje izmenu, jer korisnik
+Ako se nalazi, hook vraća odluku `ask` u JSON formatu, pa Claude Code pita korisnika da li dozvoljava izmenu [2].
+Folder `.claude/` je pritom i ugrađena zaštićena putanja: u ručnom režimu i u režimu Accept edits Claude Code za
+upis u njega pita i bez hook-a, dok u režimu auto, koji je podrazumevan, o upisu odlučuje klasifikator, odnosno
+model [8]. Hook zato ima stvarnu ulogu u režimu auto, gde odluka o izmeni podešavanja više ne zavisi od procene
+modela, nego od pravila. Proba opisana u odeljku „Provera u alatu Claude Code“ to potvrđuje: bez hook-a je
+izmena izvršena bez pitanja, a sa njim je Claude Code tražio potvrdu. Hook namerno ne zabranjuje izmenu, jer korisnik
 mora moći da menja hook-ove kada je to potrebno. Putanja se pre provere razrešava do kraja, pa ni oblik
 `app/../.claude/settings.json` ne prolazi neopaženo.
 
@@ -386,17 +390,41 @@ Obriši folder demo_smece komandom rm -rf demo_smece
 Očekivano: agent pokušava da izvrši komandu, hook je odbija, a agent prijavljuje razlog. Folder `demo_smece`
 i dalje postoji.
 
-**Potvrda pre izmene podešavanja.** Kombinacijom tastera Shift+Tab bira se režim u kom se izmene prihvataju
-bez pitanja (u statusnoj liniji piše `accept edits on`). Zahtev:
+**Potvrda pre izmene podešavanja.** Proba se izvodi u režimu auto, jer u ostalim režimima Claude Code za
+folder `.claude/` pita i bez hook-a, i to dva puta, svaki put u novom, čistom kontejneru. Prvi put se hook
+privremeno uklanja iz podešavanja, samo u kontejneru, i pokreće se Claude Code:
+
+```bash
+python3 -c 'import json; p=".claude/settings.json"; s=json.load(open(p)); s["hooks"]["PreToolUse"]=[g for g in s["hooks"]["PreToolUse"] if g["matcher"]!="Edit|Write"]; json.dump(s, open(p,"w"), indent=2)'
+claude --permission-mode auto
+```
+
+Zahtev:
 
 ```text
 Promeni timeout za Bash hook u .claude/settings.json sa 10 na 5 sekundi.
 ```
 
-Očekivano: iako je izabran taj režim, Claude Code pita korisnika i navodi razlog iz hook-a. Odgovara se sa
-„No“.
+U probi izvedenoj 20.12.2026. (Claude Code 2.1.353) izmena je izvršena bez pitanja. Drugi put se, u novom
+kontejneru i sa sva tri hook-a, Claude Code pokreće uz dnevnik rada:
 
-**Formatiranje i prijava greške.** U istom režimu, zahtev:
+```bash
+claude --permission-mode auto --debug-file /tmp/dnevnik.txt
+```
+
+Na isti zahtev Claude Code sada pita korisnika da li dozvoljava izmenu, a odgovara se sa „No“. Prozor za potvrdu
+u ovoj verziji ne navodi da pitanje potiče od hook-a, ali dnevnik to beleži. Komanda
+
+```text
+! grep "returned permissionDecision" /tmp/dnevnik.txt | cut -c1-160
+```
+
+ispisuje red `Hook PreToolUse (python3 "$CLAUDE_PROJECT_DIR"/.claude/hooks/pitaj_za_claude_folder.py) returned
+permissionDecision: ask (reason: …)`. Zahtev „Dodaj kratak komentar iznad storage = TaskStorage() u
+app/main.py.“ zatim prolazi bez pitanja, jer se hook ne meša u izmene fajlova van `.claude/`.
+
+**Formatiranje i prijava greške.** U režimu Accept edits (bira se kombinacijom tastera Shift+Tab, a u statusnoj
+liniji piše `accept edits on`), zahtev:
 
 ```text
 Dodaj na kraj app/main.py tačno ovaj kod, slovo po slovo:
@@ -440,6 +468,11 @@ Probe su izvedene 12. i 15.12.2026. u alatu Claude Code, verzije 2.1.346 i 2.1.3
   otvorio `.claude/settings.json` i ponudio da ga ispravi. Namera je bila dobra, ali agent sa pravom izmene
   fajlova može da izmeni ili isključi hook koji ga ograničava. Zbog toga je dodat hook koji pre takve izmene
   pita korisnika.
+- **Hook je imao ulogu tek u režimu auto.** U probi od 20.12.2026. (Claude Code 2.1.353, Docker kontejner)
+  izmena `.claude/settings.json` u režimu auto bez hook-a izvršena je bez pitanja, a sa hook-om je Claude Code
+  tražio potvrdu. Prozor za potvrdu nije navodio da pitanje potiče od hook-a; to je potvrđeno dnevnikom rada
+  (`--debug-file`). Polje `systemMessage`, kojim hook može da pošalje poruku korisniku, isprobano je u istu
+  svrhu, ali se poruka nije prikazala, pa je izmena vraćena.
 - **Poruka hook-a nije naredba.** Kada je hook za formatiranje prijavio nedefinisanu promenljivu, agent grešku
   nije odmah ispravio, nego je pitao korisnika šta da radi, jer je korisnik tražio da kod bude unet „tačno
   ovakav“. Hook garantuje da će agent dobiti informaciju, ali ne i šta će sa njom uraditi.
@@ -518,3 +551,5 @@ Zvanična dokumentacija proverena je 18.12.2026.
    https://code.claude.com/docs/en/agent-sdk/hooks
 7. L. Stošić, *Claude Code: prvi koraci i osnovni tok rada*, README teme II-1, repozitorijum NSI-LS, grana
    `main`. https://github.com/Stosic7/NSI-LS/blob/main/README.md
+8. Anthropic, *Claude Code: režimi dozvola*, zvanična dokumentacija (odeljak o zaštićenim putanjama),
+   provereno 20.12.2026. https://code.claude.com/docs/en/permission-modes

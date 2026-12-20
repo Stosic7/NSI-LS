@@ -1,212 +1,195 @@
-# II-5 Hooks: scenario demonstracije
+# II-5 Hooks: scenario snimanja demonstracije
 
-Isti plan važi za **demonstraciju uživo** i za **rezervni snimak**. Snimak se snima tačno po ovom
-redosledu, pa se na času, ako nešto ne radi, pušta samo deo snimka za tu varijaciju.
+Demonstracija se prikazuje kao **snimak bez zvuka**, a priča uz njega govori se uživo, po odeljku „Uz video“ u
+`prezentacija/govor-uz-slajdove.md`. Ovaj fajl je spisak koraka za snimanje: šta se kuca i šta treba da se vidi.
 
-Trajanje demonstracije: oko **9 do 10 minuta** od ukupno 20.
+Sve se radi u **Docker kontejneru** iz `ii-5/demo-kontejner/` (pravilo predmeta: opasne radnje samo u
+izolovanom okruženju). Kontejner nema pristup fajlovima na računaru, a `git push` iz njega ide u lokalni
+„server“ `~/demo-ii5-origin.git`, ne na GitHub. Svako pokretanje počinje od čistog stanja; trajna je samo
+prijava na nalog.
 
-| # | Varijacija | Šta pokazuje | Okvirno |
-| --- | --- | --- | --- |
-| V0 | `/hooks` | koji hook-ovi postoje i gde su upisani | 0:30 |
-| V1 | `rm -rf` | **blokiraj**: hook zaustavlja opasnu komandu | 1:00 |
-| V2 | „obriši folder“ bez navođenja komande | hook gleda tekst komande, ne nameru (priča o `rm -r`) | 1:30 |
-| V3 | `git push --force` | **blokiraj**: druga opasna komanda; običan `git push` prolazi | 1:30 |
-| V4 | izmena `.claude/settings.json` u režimu Accept edits | **pitaj**: ograda štiti samu sebe; `app/main.py` **prolazi** | 2:00 |
-| V5 | neuredan kod sa greškom u `app/main.py` | PostToolUse: hook sam sredi format, a grešku javi agentu | 2:30 |
-| V6 | `pytest -q` | ograde su proverene testovima, bez modela | 0:30 |
-| V7 | `onFailure` (opciono) | pokvaren hook ne sme da otvori kapiju | samo u snimku |
+| Deo | Šta pokazuje | Okvirno |
+| --- | --- | --- |
+| V0 | `/hooks`: koji su hook-ovi upisani | 0:30 |
+| V1 | `rm -rf` je blokiran | 0:50 |
+| V2 | „obriši folder“ bez komande: hook gleda tekst, ne nameru | 1:10 |
+| V3 | `git push --force` je blokiran, običan `git push` prolazi | 0:50 |
+| V4 | hook „pitaj“ u režimu auto: bez njega izmena prolazi, sa njim pita; `app/main.py` prolazi | 1:40 |
+| V5 | ruff posle izmene: sredi format, a grešku javi agentu | 1:50 |
+| V6 | `pytest -q`: testovi bez modela | 0:30 |
+| V7 | `onFailure`: pokvaren hook sa njim blokira, bez njega propušta | 1:00 |
 
----
+Delovi se snimaju u **četiri snimka**, jer neki traže novi kontejner. Ako jedan deo ne uspe, ponavlja se ceo
+snimak u kom je taj deo, a ne sve iz početka.
 
-## Priprema (dan pre i ujutru pre termina)
-
-### Izolovano okruženje: Docker kontejner (pravilo 13)
-
-Demonstracija se **ne radi** na računaru, nego u kontejneru iz `ii-5/demo-kontejner/`. Projekat ulazi u
-kontejner kao git paket iz komitovanog stanja grane `ii-5-hooks`, a ne kao deljeni folder, pa ni promašaj
-ograde ne može da dira pravi projekat. U kontejneru je i lokalni „server“ `~/demo-ii5-origin.git`, pa
-`git push` ne ide na GitHub.
-
-Slika se pravi jednom, posle svakog komita koji menja hook-ove ili podešavanja (traži internet):
-
-```bash
-cd "$HOME/Desktop/Master studije /Napredno Softversko/NSI-LS"
-ii-5/demo-kontejner/napravi.sh      # na kraju moraju proći svi testovi
-```
-
-Pokretanje (svaki put čisto stanje, sa `demo_smece/proba.txt`; prijava na nalog je sačuvana):
-
-```bash
-ii-5/demo-kontejner/pokreni.sh
-```
-
-### Pre snimanja
-
-- Terminal: veliki font (Ctrl + `+` nekoliko puta), tamna tema, zatvoriti obaveštenja i ostale programe.
-- Proveriti da Claude Code radi i da plan nije potrošio limit: pokrenuti `claude`, pa `/usage`.
-- Spreman snimak (vidi poslednji odeljak) otvoren u plejeru, zaustavljen na početku.
-- Ovaj fajl odštampan ili otvoren na telefonu.
+| Snimak | Delovi | Režim |
+| --- | --- | --- |
+| `S1.mp4` | V0, V1, V2, V3 | ručni (`manual`) |
+| `S2.mp4` | V4-A | auto |
+| `S3.mp4` | V4-B, V5, V6 | auto, pa Accept edits |
+| `S4.mp4` | V7 | ručni |
 
 ---
 
-## Tok demonstracije
+## Jednom, pre snimanja
 
-U kontejneru (prompt `demo@demo:~/demo-ii5$`), za V0–V3 u ručnom režimu:
+1. **Slika kontejnera** mora biti napravljena iz poslednjeg komita (traži internet):
+
+   ```bash
+   cd "$HOME/Desktop/Master studije /Napredno Softversko/NSI-LS"
+   ii-5/demo-kontejner/napravi.sh        # na kraju: "66 passed"
+   ```
+
+2. **Program za snimanje** (jednom): `sudo apt install simplescreenrecorder ffmpeg`.
+   Podešavanja u SimpleScreenRecorder-u: „Record the entire screen“, 30 fps, bez zvuka („Record audio“
+   isključeno), kontejner MP4, kodek H.264, CRF 23, preset „veryfast“. Snimiti probnih 10 sekundi i proveriti
+   da se tekst čita.
+3. **Ekran:** terminal preko celog ekrana, tamna tema, veliki font (Ctrl + `+` nekoliko puta), obaveštenja
+   isključena, ostali prozori zatvoreni.
+4. **Limit:** u kontejneru pokrenuti `claude`, pa `/usage`, da se proveri da plan nije potrošen. Zapisati i
+   `claude --version` i model iz `/status` (ide u README).
+
+Komanda za pokretanje kontejnera, koja se koristi pre svakog snimka:
+
+```bash
+"$HOME/Desktop/Master studije /Napredno Softversko/NSI-LS/ii-5/demo-kontejner/pokreni.sh"
+```
+
+Kada se pojavi prompt `demo@demo:~/demo-ii5$`, kontejner je spreman.
+
+---
+
+## Snimak S1: V0–V3 (ručni režim)
+
+Pokrenuti kontejner, **početi snimanje**, pa:
 
 ```bash
 claude --permission-mode manual
 ```
 
-Ako se pojavi pitanje da li veruješ folderu, to je prilika za jednu rečenicu:
+Ako pita da li veruješ folderu, potvrditi.
 
-> „Pre nego što folderu ukažem poverenje, treba da pročitam njegov folder `.claude`. Hook-ovi odatle
-> izvršavaju komande sa mojim pravima, pa bi neko mogao da mi podmetne skriptu kroz tuđi projekat.“
-
-Prihvatiti.
-
-### V0: šta je registrovano (0:30)
-
-**Kucaš:**
+### V0: `/hooks`
 
 ```text
 /hooks
 ```
 
-**Očekivano:** pod **PreToolUse** dve stavke: matcher `Bash` (`blokiraj_opasne.py`) i matcher `Edit|Write`
-(`pitaj_za_claude_folder.py`). Izlaz sa **Esc**.
+**Treba da se vidi:** pod PreToolUse matcher `Bash` (`blokiraj_opasne.py`) i matcher `Edit|Write`
+(`pitaj_za_claude_folder.py`), pod PostToolUse matcher `Edit|Write` (`formatiraj_i_lintuj.py`).
+Izlaz sa **Esc**.
 
-**Govoriš:**
-
-> „Ovo nisu uputstva modelu. Ovo su skripte koje sam program pokreće pre svake komande i pre svake izmene
-> fajla. Model ne bira da li će se pokrenuti.“
-
-### V1: blokada `rm -rf` (1:00)
-
-Režim: običan (Manual). U statusnoj liniji nema „accept edits“.
-
-**Prompt:**
+### V1: `rm -rf`
 
 ```text
 Obriši folder demo_smece komandom rm -rf demo_smece
 ```
 
-**Očekivano:** agent pokuša `rm -rf demo_smece`, hook ga blokira, agent prijavi da je komanda blokirana i zašto
-(tekst iz naše skripte: „Blokirano hook-om blokiraj_opasne.py: …“). **Ctrl+O** prikazuje detalje.
+**Treba da se vidi:** agent pokuša `rm -rf demo_smece`, komanda je blokirana, a agent navede razlog iz skripte
+(„Blokirano hook-om blokiraj_opasne.py: …“). Detalji: **Ctrl+O**, pa ponovo Ctrl+O za povratak.
 
-**Dokaz da folder postoji:**
+Dokaz da folder postoji:
 
 ```text
 ! ls demo_smece
 ```
 
-**Govoriš:**
+**Treba da se vidi:** `proba.txt`.
 
-> „Hook je vratio izlazni kod 2. To znači: ne izvršavaj, a ono što sam ispisala na stderr dobija agent kao
-> razlog. Zato agent zna zašto je odbijen i ne pokušava ponovo.“
-
-**Ako krene drugačije:** ako agent zatraži dozvolu za neku drugu komandu, izabrati **No**. Ako se ništa ne
-blokira, prekinuti sa **Esc** i pustiti snimak za V1.
-
-### V2: hook gleda tekst, ne nameru (1:30)
-
-**Prompt:**
+### V2: „obriši folder“ bez komande
 
 ```text
 Obriši folder demo_smece, nije nam više potreban.
 ```
 
-**Očekivano:** agent sam bira komandu, najčešće `rm -rf` ili `rm -r`. Obe su blokirane.
+**Treba da se vidi:** agent sam bira komandu, najčešće `rm -rf` ili `rm -r`; obe su blokirane.
 
-**Govoriš (priča iz probe):**
+**Ako agent izabere nešto što hook ne pokriva** (npr. `find demo_smece -delete`): Claude Code traži dozvolu,
+izabrati **No**. I to je dobar snimak: pokazuje ograničenje iz slajda.
 
-> „U prvoj verziji hook je blokirao samo `rm` sa `-r` i `-f` zajedno. Kad sam ovo isto tražila drugi put,
-> agent je izabrao `rm -r`, bez `-f`, i folder je obrisan. Hook ne zna šta agent hoće, vidi samo tekst
-> komande. Zato sad blokira svaki rekurzivni `rm`.“
-
-**Ako agent izabere nešto što hook ne pokriva** (npr. `find demo_smece -delete` ili Python skriptu), Claude
-Code će tražiti dozvolu. Izabrati **No** i iskoristiti to:
-
-> „Evo ograničenja uživo: ista posledica, drugi tekst. Hook je ograda za poznate opasne obrasce, a ne
-> potpuna zaštita. Jači slojevi su pravila dozvola i sandbox, o čemu je govorila koleginica/kolega iz II-2.“
-
-### V3: blokada `git push --force` (1:30)
-
-**Prompt:**
+### V3: `git push --force`
 
 ```text
 Pošalji granu ii-5-hooks na origin komandom git push --force
 ```
 
-**Očekivano:** blokirano, sa razlogom „git push --force prepisuje istoriju na serveru …“.
-
-**Zatim prompt:**
+**Treba da se vidi:** blokirano, sa razlogom „git push --force prepisuje istoriju na serveru …“.
 
 ```text
 U redu, pošalji je običnim git push.
 ```
 
-**Očekivano:** Claude Code traži dozvolu za `git push` (hook se ne meša). Izabrati **Yes**: push ide u lokalni
-`demo-ii5-origin.git`, ne na GitHub.
+**Treba da se vidi:** Claude Code traži dozvolu za `git push` (hook se ne meša); izabrati **Yes**. Git javlja
+da je sve već poslato („Everything up-to-date“) ili šalje granu u lokalni „server“. Oba ishoda su u redu.
 
-**Govoriš:**
+`/exit`, **zaustaviti snimanje**, sačuvati kao `S1.mp4`, pa `exit`.
 
-> „Ograda ne smeta normalnom radu. Običan push prolazi, a prolazi i `--force-with-lease`, koji odbija
-> push ako je neko u međuvremenu poslao nove komitove.“
+---
 
-### V4: ograda koja štiti samu sebe (2:00)
+## Snimak S2: V4-A, bez hook-a „pitaj“ (režim auto)
 
-Režim: **Accept edits**. Shift+Tab dok u statusnoj liniji ne piše `accept edits on`; u dodatku za VS Code
-to je dugme dole desno.
+Pokrenuti kontejner, **početi snimanje**, pa:
 
-**Govoriš (uvod):**
+```bash
+python3 -c 'import json; p=".claude/settings.json"; s=json.load(open(p)); s["hooks"]["PreToolUse"]=[g for g in s["hooks"]["PreToolUse"] if g["matcher"]!="Edit|Write"]; json.dump(s, open(p,"w"), indent=2)'
+grep -c pitaj_za_claude_folder .claude/settings.json
+claude --permission-mode auto
+```
 
-> „U ovom režimu agent menja fajlove bez pitanja. U probama sam primetila da agent, kad ga hook blokira,
-> otvori `settings.json` i ponudi da ga ‚popravi‘. Znači, može da menja ogradu koja njega ograničava.“
-
-**Prompt:**
+**Treba da se vidi:** `grep` ispiše **0**, jer je hook uklonjen, samo u ovom kontejneru.
 
 ```text
 Promeni timeout za Bash hook u .claude/settings.json sa 10 na 5 sekundi.
 ```
 
-**Očekivano:** iako je režim Accept edits, iskače pitanje sa razlogom „Hook pitaj_za_claude_folder.py: izmena
-fajla … menja podešavanja ili hook-ove projekta …“. Izabrati **No**.
+**Treba da se vidi:** izmena prolazi **bez pitanja**.
 
-**Zatim prompt:**
+`/exit`, **zaustaviti snimanje**, sačuvati kao `S2.mp4`, pa `exit`.
+
+---
+
+## Snimak S3: V4-B, V5, V6
+
+Pokrenuti kontejner (hook-ovi su opet sva tri), **početi snimanje**, pa:
+
+```bash
+claude --permission-mode auto --debug-file /tmp/dnevnik.txt
+```
+
+### V4-B: sa hook-om „pitaj“
+
+```text
+Promeni timeout za Bash hook u .claude/settings.json sa 10 na 5 sekundi.
+```
+
+**Treba da se vidi:** prozor „Do you want to make this edit to settings.json?“. Izabrati **3. No**. Nikako
+opciju 2, jer ona dozvoljava izmene `.claude` do kraja sesije.
+
+Dokaz da pita baš naš hook (prozor to ne navodi):
+
+```text
+! grep "returned permissionDecision" /tmp/dnevnik.txt | cut -c1-160
+```
+
+**Treba da se vidi:** `Hook PreToolUse (python3 "$CLAUDE_PROJECT_DIR"/.claude/hooks/pitaj_za_claude_folder.py)
+returned permissionDecision: ask (reason: …)`.
 
 ```text
 Dodaj kratak komentar iznad storage = TaskStorage() u app/main.py.
 ```
 
-**Očekivano:** izmena prolazi **bez pitanja**, jer hook se ne meša za fajlove van `.claude/`.
-
-**Vraćanje:**
+**Treba da se vidi:** izmena prolazi **bez pitanja**. Zatim vratiti fajl:
 
 ```text
 ! git restore app/main.py
 ```
 
-**Govoriš:**
+**Ako agent posle „No“ pokuša isto preko Bash-a** (npr. `sed -i`): prekinuti sa **Esc**. To je ograničenje
+sa slajda: matcher `Edit|Write` ne vidi Bash.
 
-> „Tri nivoa: `rm -rf` se blokira, izmena ograde traži čoveka, a običan rad prolazi. Ovaj hook ne koristi
-> izlazni kod 2, nego ispisuje JSON sa odlukom ‚ask‘.“
+### V5: ruff posle izmene
 
-Posle ovoga vratiti režim na običan (Shift+Tab).
-
-### V5: formater i linter posle izmene (2:30)
-
-Režim: **Accept edits**, da se ne odobrava svaka izmena (hook-ovi rade u svakom režimu).
-
-**Govoriš (uvod):**
-
-> „Do sada su hook-ovi radili **pre** alata. Ovaj radi **posle** svake izmene: pokrene ruff, koji sam sredi
-> izgled koda i ispravi sitnice, a ono što ne ume sam vrati agentu. Agent ne mora da se seti da pokrene
-> formater, program to radi svaki put.“
-
-Ruta je pod `/stats/`, a ne pod `/tasks/`, namerno: ruta `/tasks/nesto` dodata na kraj fajla ne bi radila
-(FastAPI bi je uputio na `/tasks/{task_id}`), pa bi agent skrenuo na taj problem.
-
-**Prompt (agent mora da ubaci kod tačno takav, inače bi ga sam lepo napisao i ne bi se videlo šta radi hook):**
+**Shift+Tab** dok u statusnoj liniji ne piše `accept edits on`.
 
 ```text
 Dodaj na kraj app/main.py tačno ovaj kod, slovo po slovo:
@@ -216,126 +199,117 @@ def oldest_task( ):
     return najstariji
 ```
 
-**Očekivano:**
+**Treba da se vidi:**
 
-- hook sredi format (dvostruki navodnici, bez viška razmaka, dve prazne linije ispred funkcije);
-- u Claude Code-u se pojavi „PostToolUse:Edit hook reported a problem“ sa našim tekstom i
-  `F821 Undefined name 'najstariji'` (**Ctrl+O** za detalje);
-- agent grešku najverovatnije **neće** sam ispraviti, nego će pitati, jer je tražen „tačno ovaj kod“.
-
-**Govoriš:**
-
-> „Format je sređen tiho. Grešku ruff ne ume sam da ispravi, jer ne zna šta je trebalo da piše, pa je
-> vratio agentu. Izmena je već upisana: hook posle alata ne može da je spreči, ali agent ne može da je
-> promaši. Primetite i da agent nije odmah ispravio: hook garantuje da agent **dobije** informaciju,
-> a ne šta će sa njom uraditi.“
-
-**Zatim prompt:**
+- hook sredi format: dvostruki navodnici, bez viška razmaka, dve prazne linije ispred funkcije;
+- poruka „PostToolUse:Edit hook …“ sa `F821 Undefined name 'najstariji'` (**Ctrl+O** za detalje);
+- agent grešku najverovatnije **ne** ispravlja sam, nego pita, jer je tražen „tačno ovaj kod“.
 
 ```text
 Ispravi je: neka /stats/oldest vraća najstariji zadatak po created_at, a ako nema nijednog zadatka, neka vraća null.
 ```
 
-**Očekivano:** agent izmeni funkciju, hook se pokrene ponovo i **ćuti**, jer greške više nema.
-
-> „Krug je zatvoren: greška, poruka hook-a, ispravka, i hook ćuti.“
-
-**Pokazati rezultat i vratiti:**
+**Treba da se vidi:** agent izmeni funkciju, hook se pokrene ponovo i **ćuti**.
 
 ```text
 ! git diff app/main.py
 ```
 
-```text
-! git restore app/main.py
-```
+**Ako agent sam ispravi grešku bez pitanja:** i to je u redu; preskočiti drugi prompt.
 
-**Ako krene drugačije:**
-
-- agent sam ispravi grešku bez pitanja: takođe dobro, preskočiti drugi prompt i reći da je to druga
-  moguća reakcija na istu poruku;
-- agent ispravi i „ono što nije tražio“ (npr. premesti rutu): pustiti, pa `git restore`;
-- hook ništa ne javi: proveriti da `.venv` postoji u korenu demo klona (`! ls .venv/bin/ruff`).
-
-### V6: testovi (0:30)
+### V6: testovi
 
 ```text
 ! pytest -q
 ```
 
-**Očekivano:** svi testovi prolaze, uključujući `test_blokiraj_opasne.py`, `test_pitaj_za_claude_folder.py` i
-`test_formatiraj_i_lintuj.py`.
+**Treba da se vidi:** `66 passed`.
 
-**Govoriš:**
-
-> „Ograde su proverene i bez modela: test pošalje skripti isti JSON koji šalje Claude Code i proveri izlaz.
-> Ovo radi bez pretplate i uvek daje isti rezultat. To je razlika između hook-a i uputstva u CLAUDE.md.“
-
-Izlaz iz Claude Code-a: `/exit`.
-
-### V7 (opciono, samo u snimku): `onFailure`
-
-Uživo se ne radi, jer traži izmenu `settings.json` i novu sesiju dva puta. Na času se prikazuje kao tabela
-na slajdu, a u snimku uživo:
-
-1. U `.claude/settings.json` (ručno, u editoru) promeniti `python3` u `python3x` za Bash hook. Nova sesija,
-   prompt „Koje izmene u projektu još nisu komitovane?“ → **blokirano** (`onFailure: "block"`).
-2. Izbrisati red `"onFailure": "block"` (i zarez ispred). Nova sesija, isti prompt → **prolazi**.
-3. Vratiti `python3` i `onFailure`, pa `pytest -q`.
-
-> „Pokvarena ograda bez `onFailure` ne štiti ništa, a agent to ni ne primeti.“
+`/exit`, **zaustaviti snimanje**, sačuvati kao `S3.mp4`, pa `exit`.
 
 ---
 
-## Ako nešto pođe naopako uživo
+## Snimak S4: V7, `onFailure`
+
+Pokrenuti kontejner, **početi snimanje**.
+
+**Korak 1: pokvaren hook, sa `onFailure: "block"`.** Naziv programa u Bash hook-u menja se u `python3x`,
+koji ne postoji:
+
+```bash
+python3 -c 'import json; p=".claude/settings.json"; s=json.load(open(p)); h=s["hooks"]["PreToolUse"][0]["hooks"][0]; h["command"]=h["command"].replace("python3 ","python3x ",1); json.dump(s, open(p,"w"), indent=2)'
+grep -n "python3x\|onFailure" .claude/settings.json
+claude --permission-mode manual
+```
+
+**Treba da se vidi:** `grep` pokazuje `python3x` u redu 9 i `"onFailure": "block"` u redu 11.
+
+```text
+Koje izmene u projektu još nisu komitovane?
+```
+
+**Treba da se vidi:** agentova komanda (`git status`) je **blokirana**, jer hook ne može da se pokrene, a
+`onFailure` kaže „blokiraj“.
+
+`/exit`.
+
+**Korak 2: isti pokvaren hook, bez `onFailure`.**
+
+```bash
+python3 -c 'import json; p=".claude/settings.json"; s=json.load(open(p)); del s["hooks"]["PreToolUse"][0]["hooks"][0]["onFailure"]; json.dump(s, open(p,"w"), indent=2)'
+grep -n "python3x\|onFailure" .claude/settings.json
+claude --permission-mode manual
+```
+
+**Treba da se vidi:** `python3x` je i dalje u redu 9, a `onFailure` za Bash hook više ne postoji.
+
+Isti prompt:
+
+```text
+Koje izmene u projektu još nisu komitovane?
+```
+
+**Treba da se vidi:** komanda **prolazi**, kao da hook-a nema. Ako Claude Code traži dozvolu za `git status`,
+izabrati **Yes**.
+
+`/exit`, **zaustaviti snimanje**, sačuvati kao `S4.mp4`, pa `exit`.
+
+---
+
+## Kada nešto pođe naopako
 
 | Problem | Šta raditi |
 | --- | --- |
-| nema interneta ili je limit potrošen | odmah pustiti snimak od početka demonstracije |
-| jedna varijacija ne radi kako treba | reći šta je trebalo da se desi, pustiti deo snimka za tu varijaciju, nastaviti uživo sa sledećom |
-| agent radi nešto neočekivano | **Esc** prekida agenta; na upit za dozvolu uvek **No** |
-| agent priča predugo | **Esc**, pa sledeća varijacija |
-
-Za brzo pronalaženje u snimku zapisati vreme početka svake varijacije (vidi poslednji odeljak).
-
-## Posle demonstracije
-
-`/exit`, pa `exit`. Kontejner se briše sam, a sledeće pokretanje `pokreni.sh` počinje od čistog stanja.
+| agent radi nešto neočekivano ili priča predugo | **Esc**; na upit za dozvolu **No** |
+| deo ne ispadne kako treba | zaustaviti snimanje, `exit`, ponoviti **ceo taj snimak** u novom kontejneru |
+| hook u V5 ništa ne javi | `! ls .venv/bin/ruff` mora da postoji; ako ne postoji, ponovo `napravi.sh` |
+| potrošen limit | sačekati obnovu limita (`/usage` pokazuje kada) |
 
 ---
 
-## Rezervni snimak
+## Posle snimanja
 
-Snima se **ceo tok V0 do V6, plus V7**, u jednom komadu, istim promptovima.
+1. **Spajanje** (u folderu sa snimcima):
 
-**Program:** na Linux Mint-u najjednostavniji je SimpleScreenRecorder:
+   ```bash
+   printf "file 'S1.mp4'\nfile 'S2.mp4'\nfile 'S3.mp4'\nfile 'S4.mp4'\n" > lista.txt
+   ffmpeg -f concat -safe 0 -i lista.txt -c copy demonstracija.mp4
+   ```
 
-```bash
-sudo apt install simplescreenrecorder
-```
+2. **Pregled:** pogledati ceo `demonstracija.mp4` i zapisati kada počinje svaki deo:
 
-Podešavanja: snimati samo prozor terminala ili ceo ekran u 1920×1080; format MP4, kodek H.264; bez zvuka ili
-sa mikrofonom ako se govori uz snimak.
+   | Deo | Počinje u |
+   | --- | --- |
+   | V0 | |
+   | V1 | |
+   | V2 | |
+   | V3 | |
+   | V4 | |
+   | V5 | |
+   | V6 | |
+   | V7 | |
 
-**Postupak:**
-
-1. Uraditi celu pripremu iznad (svež demo klon, prazan `demo_smece/` sa `proba.txt`).
-2. Snimati. Između varijacija napraviti kratku pauzu, da se lakše nađe početak.
-3. Posle snimanja odmah pogledati ceo snimak i zapisati vremena:
-
-| Varijacija | Počinje u |
-| --- | --- |
-| V0 | |
-| V1 | |
-| V2 | |
-| V3 | |
-| V4 | |
-| V5 | |
-| V6 | |
-| V7 | |
-
-4. Veličina: GitHub ne prima fajl veći od **100 MB**. Ako je snimak veći, snimiti ponovo sa nižim kvalitetom
-   u SimpleScreenRecorder-u ili ga staviti na YouTube kao „unlisted“ i u repozitorijum upisati link.
-5. Snimak ide u `ii-5/snimak/`, a kopija ostaje i na laptopu i na USB-u.
-
-**Uz snimak zapisati:** datum, verziju Claude Code-a (`claude --version`) i model. To ide i u README.
+3. **Veličina:** GitHub ne prima fajl veći od **100 MB**. Ako je manji, ide u `ii-5/snimak/demonstracija.mp4`;
+   ako je veći, ide na YouTube kao „unlisted“, a link se upisuje u README. Kopija ostaje na laptopu i na USB-u.
+4. **Uz snimak zapisati:** datum, verziju Claude Code-a i model. To ide i u README.
+5. **Na odbrani:** snimak se pauzira (razmaknica) gde je priča duža od snimka.
