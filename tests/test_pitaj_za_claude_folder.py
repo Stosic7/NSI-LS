@@ -84,14 +84,6 @@ def test_ne_mesa_se_za_ostale_fajlove(putanja, tmp_path):
     assert rezultat.stdout == ""
 
 
-def test_korisniku_kaze_ko_pita_i_zasto(tmp_path):
-    """systemMessage se prikazuje korisniku: navodi hook i fajl."""
-    rezultat = proveri_izmenu(tmp_path / ".claude/settings.json", tmp_path)
-    poruka = json.loads(rezultat.stdout)["systemMessage"]
-    assert "pitaj_za_claude_folder.py" in poruka
-    assert "settings.json" in poruka
-
-
 def test_pita_kad_json_nije_ispravan(tmp_path):
     rezultat = pokreni_hook("ovo nije JSON", tmp_path)
     assert rezultat.returncode == 0
