@@ -68,8 +68,8 @@ claude
 
 Ako se pojavi pitanje da li veruješ folderu, to je prilika za jednu rečenicu:
 
-> „Hook-ovi iz projekta se ne pokreću dok ne kažem da verujem ovom folderu. Inače bi svako mogao da mi
-> podmetne skriptu u tuđi projekat.“
+> „Pre nego što folderu ukažem poverenje, treba da pročitam njegov folder `.claude`. Hook-ovi odatle
+> izvršavaju komande sa mojim pravima, pa bi neko mogao da mi podmetne skriptu kroz tuđi projekat.“
 
 Prihvatiti.
 

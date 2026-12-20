@@ -4,7 +4,8 @@
 Claude Code pre svake Bash komande pošalje ovoj skripti JSON na standardni ulaz.
 Komanda je u polju tool_input.command.
 
-Izlazni kod 0: komanda sme da se izvrši.
+Izlazni kod 0 (bez ispisa): hook nema odluku, pa važi uobičajen tok dozvola.
+To nije odobrenje: Claude Code i dalje može da pita korisnika.
 Izlazni kod 2: komanda je blokirana; tekst ispisan na stderr agent dobija kao razlog.
 
 Literatura: https://code.claude.com/docs/en/hooks
@@ -15,7 +16,7 @@ import os
 import shlex
 import sys
 
-DOZVOLI = 0
+BEZ_ODLUKE = 0  # nije odobrenje, nego „ovaj hook se ne meša“
 BLOKIRAJ = 2
 
 # Znakovi koji razdvajaju komande: &&, ||, ;, |, &, zagrade, preusmeravanja.
@@ -131,7 +132,7 @@ def main():
     if razlog:
         print(razlog, file=sys.stderr)
         return BLOKIRAJ
-    return DOZVOLI
+    return BEZ_ODLUKE
 
 
 if __name__ == "__main__":

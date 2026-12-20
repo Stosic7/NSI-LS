@@ -489,8 +489,10 @@ kog alata i koji je bio udeo autorke.
 - Probe sa opasnim komandama izvode se isključivo nad folderom napravljenim samo za tu namenu, a demonstracija
   komande `git push --force` u posebnom klonu čiji je udaljeni repozitorijum lokalni folder. Ni propust hook-a
   tako ne može da ošteti projekat ni da promeni stanje na GitHub-u. Demonstracija nije izvedena u kontejneru,
-  jer su mete unapred bezopasne, a u režimima koji se na demonstraciji koriste Claude Code za svaku komandu koju
-  hook ne odbije i koja nije unapred dozvoljena traži odobrenje korisnika.
+  jer su mete unapred bezopasne. Opasne komande demonstriraju se u ručnom režimu
+  (`claude --permission-mode manual`), u kom Claude Code za svaku komandu koju hook ne odbije i koja nije
+  unapred dozvoljena traži odobrenje korisnika. U režimu auto, koji je podrazumevan, o takvim komandama
+  odlučuje klasifikator, pa se taj režim za probe sa opasnim komandama ne koristi.
 - Sve što agent pročita šalje se modelu, pa agentu ne treba davati pristup poverljivim podacima.
 
 ## Struktura repozitorijuma

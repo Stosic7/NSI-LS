@@ -1,7 +1,7 @@
 """Testovi za hook .claude/hooks/blokiraj_opasne.py.
 
 Skripta se pokreće isto kao što je pokreće Claude Code: JSON ide na standardni
-ulaz, a proverava se izlazni kod (2 = blokirano, 0 = dozvoljeno).
+ulaz, a proverava se izlazni kod (2 = blokirano, 0 = hook nema odluku).
 Za ove testove nije potreban ni model ni pretplata.
 """
 
