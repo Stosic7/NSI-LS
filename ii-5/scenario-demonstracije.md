@@ -20,36 +20,27 @@ Trajanje demonstracije: oko **9 do 10 minuta** od ukupno 20.
 
 ## Priprema (dan pre i ujutru pre termina)
 
-### Bezbedan klon za demonstraciju (pravilo 13: opasne radnje samo u izolovanom okruženju)
+### Izolovano okruženje: Docker kontejner (pravilo 13)
 
-Demonstracija se **ne radi** u pravom repozitorijumu, nego u posebnom klonu čiji je `origin` lokalni
-repozitorijum na laptopu. Tako ni promašaj ograde ne može da dira GitHub ni pravi projekat.
+Demonstracija se **ne radi** na računaru, nego u kontejneru iz `ii-5/demo-kontejner/`. Projekat ulazi u
+kontejner kao git paket iz komitovanog stanja grane `ii-5-hooks`, a ne kao deljeni folder, pa ni promašaj
+ograde ne može da dira pravi projekat. U kontejneru je i lokalni „server“ `~/demo-ii5-origin.git`, pa
+`git push` ne ide na GitHub.
 
-Pre ovoga sve na grani `ii-5-hooks` mora biti komitovano.
-
-```bash
-cd ~
-git clone --bare "$HOME/Desktop/Master studije /Napredno Softversko/NSI-LS" demo-ii5-origin.git
-git clone --branch ii-5-hooks demo-ii5-origin.git demo-ii5
-cd demo-ii5
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-mkdir demo_smece && touch demo_smece/proba.txt
-.venv/bin/pytest -q
-```
-
-- `demo-ii5-origin.git` glumi „server“: `git push` iz demo klona ide tamo, ne na GitHub.
-- `pip install` traži internet, zato se radi dan ranije.
-- Poslednja komanda mora da prođe (svi testovi zeleni).
-
-### Ujutru pre termina
+Slika se pravi jednom, posle svakog komita koji menja hook-ove ili podešavanja (traži internet):
 
 ```bash
-cd ~/demo-ii5
-source .venv/bin/activate
-git status                     # mora biti čisto, osim demo_smece/
-ls demo_smece                  # proba.txt postoji
+cd "$HOME/Desktop/Master studije /Napredno Softversko/NSI-LS"
+ii-5/demo-kontejner/napravi.sh      # na kraju moraju proći svi testovi
 ```
+
+Pokretanje (svaki put čisto stanje, sa `demo_smece/proba.txt`; prijava na nalog je sačuvana):
+
+```bash
+ii-5/demo-kontejner/pokreni.sh
+```
+
+### Pre snimanja
 
 - Terminal: veliki font (Ctrl + `+` nekoliko puta), tamna tema, zatvoriti obaveštenja i ostale programe.
 - Proveriti da Claude Code radi i da plan nije potrošio limit: pokrenuti `claude`, pa `/usage`.
@@ -60,10 +51,10 @@ ls demo_smece                  # proba.txt postoji
 
 ## Tok demonstracije
 
-U terminalu, u `~/demo-ii5`, sa aktiviranim `.venv`:
+U kontejneru (prompt `demo@demo:~/demo-ii5$`), za V0–V3 u ručnom režimu:
 
 ```bash
-claude
+claude --permission-mode manual
 ```
 
 Ako se pojavi pitanje da li veruješ folderu, to je prilika za jednu rečenicu:
@@ -309,12 +300,7 @@ Za brzo pronalaženje u snimku zapisati vreme početka svake varijacije (vidi po
 
 ## Posle demonstracije
 
-U običnom terminalu (hook-ovi ovde ne važe, oni gledaju samo komande koje pokreće agent):
-
-```bash
-cd ~
-rm -rf demo-ii5 demo-ii5-origin.git
-```
+`/exit`, pa `exit`. Kontejner se briše sam, a sledeće pokretanje `pokreni.sh` počinje od čistog stanja.
 
 ---
 

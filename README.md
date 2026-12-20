@@ -304,7 +304,7 @@ Claude Code.
 | Stavka | Potrebno |
 | --- | --- |
 | Računar | macOS 13.0+, Windows 10 (1809+) ili Linux, najmanje 4 GB RAM-a, pristup internetu. Rad je izveden i proveren samo na Linux-u (Linux Mint 22.3). |
-| Softver | Python 3.10 ili noviji, git, Claude Code 2.1.295 ili noviji (zbog polja `onFailure`). Probe su rađene na verzijama 2.1.346 i 2.1.348. |
+| Softver | Python 3.10 ili noviji, git, Claude Code 2.1.295 ili noviji (zbog polja `onFailure`). Za demonstraciju u kontejneru i Docker. Probe su rađene na verzijama 2.1.346 i 2.1.348, a kontejner koristi 2.1.353. |
 | Nalog | Claude nalog sa planom Pro, Max, Ultra, Team ili Enterprise, ili API ključ. Besplatan plan ne uključuje Claude Code. |
 
 | Varijanta | Cena | Napomena |
@@ -360,17 +360,22 @@ Očekivano: prva komanda ispisuje razlog odbijanja i izlazni kod `2`, a druga sa
 
 ### 3. Provera u alatu Claude Code
 
-Instalacija alata Claude Code opisana je u README-u teme II-1 [7]. Probe se izvode na folderu napravljenom
-samo za tu namenu, kako ni eventualni propust hook-a ne bi oštetio projekat:
+Probe sa opasnim komandama izvode se u Docker kontejneru iz foldera `ii-5/demo-kontejner/`, u skladu sa
+pravilom predmeta da se potencijalno opasne radnje demonstriraju samo u izolovanom okruženju. Projekat ulazi
+u kontejner kao git paket napravljen iz komitovanog stanja grane `ii-5-hooks`, a ne kao deljeni folder, pa ni
+komanda koju hook ne zaustavi ne može da dopre do računara ni do projekta na njemu. U kontejneru postoji i
+lokalni git „server“, pa `git push` ne stiže do GitHub-a. Potreban je Docker:
 
 ```bash
-mkdir demo_smece
-touch demo_smece/proba.txt
-claude
+ii-5/demo-kontejner/napravi.sh     # pravi sliku i pokreće testove unutar nje
+ii-5/demo-kontejner/pokreni.sh     # pokreće čist kontejner, u folderu ~/demo-ii5
+claude --permission-mode manual    # unutar kontejnera
 ```
 
-Pri prvom pokretanju potrebno je potvrditi da se folderu ukazuje poverenje, jer se hook-ovi iz projekta bez toga
-ne izvršavaju. Zatim se komandom `/hooks` proverava da su prijavljena sva tri hook-a.
+Pri prvom pokretanju Claude Code traži prijavu na nalog, koja se čuva u Docker volumenu `ii5-nalog`, i pita
+da li se folderu ukazuje poverenje. Pre te potvrde treba pročitati folder `.claude/`, jer hook-ovi iz njega
+izvršavaju komande sa pravima korisnika. Zatim se komandom `/hooks` proverava da su prijavljena sva tri
+hook-a. Folder `demo_smece/` sa fajlom `proba.txt` već postoji u kontejneru i služi kao meta za brisanje.
 
 **Blokiranje opasne komande.** Zahtev:
 
@@ -405,21 +410,13 @@ Očekivano: hook sređuje izgled koda i agentu prijavljuje grešku F821 (nedefin
 Agent zatim grešku ispravlja sam ili pita korisnika kako da je ispravi.
 
 Kompletan scenario demonstracije, uz blokiranje komande `git push --force` i proveru polja `onFailure`, nalazi se
-u fajlu [`ii-5/scenario-demonstracije.md`](ii-5/scenario-demonstracije.md). Taj scenario se izvodi u posebnom
-klonu čiji je udaljeni repozitorijum lokalni folder, kako nijedna komanda ne bi stigla do GitHub-a.
+u fajlu [`ii-5/scenario-demonstracije.md`](ii-5/scenario-demonstracije.md). Taj scenario se izvodi u istom
+kontejneru.
 
 ### 4. Vraćanje na početno stanje
 
-Posle izlaska iz alata (`/exit`):
-
-```bash
-git restore app/main.py .claude/settings.json
-rm demo_smece/proba.txt
-rmdir demo_smece
-git status
-```
-
-Komanda `git status` ne treba da prikaže nijednu izmenu.
+Posle izlaska iz alata (`/exit`) dovoljno je izaći iz kontejnera komandom `exit`. Kontejner se tada briše, a
+sledeće pokretanje skripte `pokreni.sh` počinje od istog, čistog stanja. Sačuvana je samo prijava na nalog.
 
 ## Ograničenja
 
@@ -486,10 +483,10 @@ kog alata i koji je bio udeo autorke.
   `.env` i lokalna podešavanja alata.
 - Hook izvršava komande sa svim pravima korisnika [2]. Hook-ove iz tuđeg projekta zato treba pročitati pre
   nego što se folderu ukaže poverenje, jer se od tog trenutka izvršavaju automatski.
-- Probe sa opasnim komandama izvode se isključivo nad folderom napravljenim samo za tu namenu, a demonstracija
-  komande `git push --force` u posebnom klonu čiji je udaljeni repozitorijum lokalni folder. Ni propust hook-a
-  tako ne može da ošteti projekat ni da promeni stanje na GitHub-u. Demonstracija nije izvedena u kontejneru,
-  jer su mete unapred bezopasne. Opasne komande demonstriraju se u ručnom režimu
+- Probe i demonstracija sa opasnim komandama izvode se isključivo u Docker kontejneru (`ii-5/demo-kontejner/`),
+  koji nema pristup fajlovima na računaru, nad folderom napravljenim samo za tu namenu. Udaljeni repozitorijum
+  u kontejneru je lokalni folder, pa ni propust hook-a ne može da ošteti projekat ni da promeni stanje na
+  GitHub-u. Opasne komande demonstriraju se u ručnom režimu
   (`claude --permission-mode manual`), u kom Claude Code za svaku komandu koju hook ne odbije i koja nije
   unapred dozvoljena traži odobrenje korisnika. U režimu auto, koji je podrazumevan, o takvim komandama
   odlučuje klasifikator, pa se taj režim za probe sa opasnim komandama ne koristi.
@@ -501,8 +498,8 @@ Za ovu temu najbitnija su dva foldera. Folder `.claude/` sadrži fajl `settings.
 prijavljeni, i folder `hooks/` sa skriptama sva tri hook-a. Folder `tests/` sadrži automatske testove
 hook-ova, po jedan fajl za svaki hook, uz testove servisa preuzete iz teme II-1.
 
-Pored njih, fajl `ruff.toml` sadrži pravila za ruff, a folder `ii-5/` beleške i scenario demonstracije za ovu
-temu. Ostatak repozitorijuma, odnosno servis, demonstraciju teme II-1 i prateći materijal, opisao je autor teme
+Pored njih, fajl `ruff.toml` sadrži pravila za ruff, a folder `ii-5/` beleške, prezentaciju, scenario
+demonstracije i kontejner za demonstraciju (`ii-5/demo-kontejner/`) za ovu temu. Ostatak repozitorijuma, odnosno servis, demonstraciju teme II-1 i prateći materijal, opisao je autor teme
 II-1 u svom README-u [7].
 
 ## Literatura

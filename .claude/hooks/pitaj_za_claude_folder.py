@@ -10,7 +10,8 @@ na standardni ulaz. Putanja fajla je u polju tool_input.file_path.
 
 - Fajl nije u .claude/: skripta ne ispisuje ništa i vraća 0, pa važi uobičajen tok dozvola.
 - Fajl je u .claude/: skripta ispisuje JSON sa odlukom "ask" i vraća 0,
-  pa Claude Code pita korisnika da li dozvoljava izmenu.
+  pa Claude Code pita korisnika da li dozvoljava izmenu. Isti JSON sadrži i
+  systemMessage, poruku korisniku o tome koji hook pita i zašto.
 
 Literatura: https://code.claude.com/docs/en/hooks (PreToolUse, permissionDecision)
 """
@@ -35,13 +36,18 @@ def u_claude_folderu(putanja, projekat):
 
 
 def odluka_pitaj(razlog):
-    """JSON kojim PreToolUse hook traži od Claude Code-a da pita korisnika."""
+    """JSON kojim PreToolUse hook traži od Claude Code-a da pita korisnika.
+
+    systemMessage je poruka koja se prikazuje korisniku, da se vidi da pitanje
+    postavlja ovaj hook i zašto; sam prozor za potvrdu to ne navodi.
+    """
     return {
+        "systemMessage": razlog,
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "permissionDecision": "ask",
             "permissionDecisionReason": razlog,
-        }
+        },
     }
 
 
