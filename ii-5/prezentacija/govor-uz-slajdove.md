@@ -1,11 +1,11 @@
 # II-5 Hooks: tekst za izlaganje uz slajdove
 
-Ukupno oko 21 minut, u dva dela:
+Ukupno oko 19 minuta i 40 sekundi, u dva dela:
 
-- **slajdovi, oko 12 minuta i 50 sekundi: teorija.** Šta je hook, na koje događaje reaguje (pre i posle
+- **slajdovi, oko 13 minuta: teorija.** Šta je hook, na koje događaje reaguje (pre i posle
   alata, na kraju rada), kako se upisuje, kako odlučuje, po čemu se razlikuje od uputstva i veštine i koja su
   mu ograničenja prema literaturi;
-- **video, oko 8 minuta: šta sam isprobala.** Uz svaki deo snimka pričam šta sam u probama radila, šta se
+- **video, oko 6 minuta i 40 sekundi: šta sam isprobala.** Uz svaki deo snimka pričam šta sam u probama radila, šta se
   desilo i šta sam zbog toga promenila.
 
 Tekst je odmeren za brzinu od oko 120 reči u minuti. Na kraju svakog slajda je **oslonac**: nekoliko reči
@@ -23,10 +23,10 @@ koje vraćaju nit ako se izgubi.
 | 8 | Poređenje: ko odlučuje? | 1:10 | 9:25 |
 | 9 | Šta sam napravila | 0:55 | 10:20 |
 | 10 | Demonstracija (prelaz) | 0:15 | 10:35 |
-| | **video** | **8:00** | 18:35 |
-| 11 | Ograničenja hook-ova | 1:15 | 19:50 |
-| 12 | Preduslovi, troškovi i upotreba AI-ja | 0:35 | 20:25 |
-| 13 | Zaključak | 0:25 | 20:50 |
+| | **video** | **6:40** | 17:15 |
+| 11 | Ograničenja hook-ova | 1:25 | 18:40 |
+| 12 | Preduslovi, troškovi i upotreba AI-ja | 0:35 | 19:15 |
+| 13 | Zaključak | 0:25 | 19:40 |
 
 **Ako vreme ističe:** na slajdu 2 pomenuti samo II-2 i II-6, a na slajdu 6 izostaviti pasus o mestima na
 kojima se hook upisuje. Tako se dobije oko 40 sekundi.
@@ -178,14 +178,14 @@ modela. Kako su ovi hook-ovi nastali i kako se ponašaju u stvarnom radu, pokaza
 
 ## 10. Demonstracija (0:15)
 
-Snimak je napravljen u posebnom klonu projekta, čiji je udaljeni repozitorijum folder na mom računaru, pa ni
-greška ne bi mogla da ošteti pravi projekat.
+Snimak je napravljen u Docker kontejneru, koji nema pristup fajlovima na mom računaru, a `git push` iz njega
+ne ide na GitHub. Zato ni greška ne bi mogla da ošteti pravi projekat.
 
-**Oslonac:** izolovan klon.
+**Oslonac:** Docker kontejner.
 
 ---
 
-## Uz video (8:00): šta sam isprobala
+## Uz video (6:40): šta sam isprobala
 
 Uz svaki deo snimka ide kratka priča. Vreme pored naslova je okvirno trajanje tog dela snimka. Ako je neki
 deo snimka kraći, priča se skraćuje na prvu rečenicu.
@@ -216,14 +216,15 @@ prolaze kroz hook. Njih nisam jurila u kodu, nego sam ih upisala u ograničenja.
 Prolazi i `--force-with-lease`, koji odbija slanje ako je neko u međuvremenu poslao nove komitove. Ograda
 dakle ne smeta normalnom radu.
 
-### V4, izmena `.claude/settings.json` (1:20)
+### V4, izmena `.claude/settings.json` (1:00)
 
 Ovaj hook je nastao iz jedne probe. Kada je prvi hook blokirao komandu, agent je sam otvorio
 `settings.json` i ponudio da ga „popravi“. Nameru je imao dobru, ali to znači da agent može da menja ogradu
 koja njega ograničava. Zato sam dodala drugi hook, koji pre izmene foldera `.claude` traži potvrdu. Nisam
-izabrala blokadu, jer korisnik mora moći da menja svoja podešavanja. Proverila sam ga u režimu Accept edits,
-u kom se izmene inače prihvataju bez pitanja: pitanje je ipak iskočilo, a izmena `app/main.py` prošla je
-bez pitanja.
+izabrala blokadu, jer korisnik mora moći da menja svoja podešavanja.
+
+Na snimku se vidi režim auto. Običan fajl, `app/main.py`, agent menja bez pitanja, a za svoja podešavanja
+mora da pita mene. U probi bez ovog hook-a ista izmena podešavanja prošla je bez pitanja.
 
 ### V5, ruff posle izmene (1:50)
 
@@ -244,20 +245,9 @@ Formater i linter ne proveravaju logiku programa: za to su potrebni testovi.
 Na kraju testovi. Ukupno ih je 66, od toga 54 za hook-ove. Test šalje skripti isti JSON kao Claude Code i
 proverava izlaz, pa radi bez modela i bez pretplate i uvek daje isti rezultat.
 
-### V7, `onFailure` (1:00)
-
-Poslednje sam proverila šta se dešava kada hook padne. Prvi pokušaj je bio pogrešno postavljen: pokvarila sam
-ime skripte, ali Python se tada završava baš izlaznim kodom 2, pa bi komanda bila blokirana i bez
-`onFailure`. Takva proba ništa ne dokazuje. Zato sam pokvarila naziv samog programa, u `python3x`, kada ljuska
-vraća kod 127. Sa `onFailure: block` komanda je blokirana, a bez njega je prošla kao da hook-a nema. Tek ta
-razlika dokazuje da blokadu pravi `onFailure`.
-
-**Ako na snimku nema V7:** tih 1:00 raspodeliti na V2 i V5, a priču o `onFailure` reći kod slajda 11,
-tačka 3, u dve rečenice.
-
 ---
 
-## 11. Ograničenja hook-ova (1:15)
+## 11. Ograničenja hook-ova (1:25)
 
 Na kraju, četiri ograničenja koja navodi literatura.
 
@@ -269,7 +259,8 @@ Drugo, PostToolUse dolazi posle izvršenog alata. Hook tada ne može da poništi
 na rezultat.
 
 Treće, kod većine događaja radnja se izvršava i kada hook padne ili mu istekne vreme. Zato postoji polje
-`onFailure` sa vrednošću `block`, za tipove `command`, `http` i `mcp_tool`.
+`onFailure` sa vrednošću `block`, za tipove `command`, `http` i `mcp_tool`. To sam i proverila: kada sam namerno
+pokvarila hook, bez tog polja komanda je prošla kao da hook-a nema, a sa njim je bila blokirana.
 
 Četvrto, filter `if` radi samo približno. Za strogo dozvoljavanje i zabranu dokumentacija preporučuje
 sistem dozvola, a za ograničenje upisa sandbox, što obrađuje tema II-2. Hook je zato jedan sloj zaštite, a
@@ -296,3 +287,15 @@ zaštite, uz dozvole i sandbox. Kod, testovi i uputstvo nalaze se na grani `ii-5
 izvolite pitanja.
 
 **Oslonac:** program, ne model; sprečava i sređuje; jedan sloj.
+
+---
+
+## Rezerva: V7, `onFailure`
+
+Ne ulazi u izlaganje. Snimak se pušta samo ako neko pita šta se dešava kada hook padne; traje oko 1:00.
+
+Poslednje sam proverila šta se dešava kada hook padne. Prvi pokušaj je bio pogrešno postavljen: pokvarila sam
+ime skripte, ali Python se tada završava baš izlaznim kodom 2, pa bi komanda bila blokirana i bez
+`onFailure`. Takva proba ništa ne dokazuje. Zato sam pokvarila naziv samog programa, u `python3x`, kada ljuska
+vraća kod 127. Sa `onFailure: block` komanda je blokirana, a bez njega je prošla kao da hook-a nema. Tek ta
+razlika dokazuje da blokadu pravi `onFailure`.

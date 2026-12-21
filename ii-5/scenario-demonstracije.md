@@ -14,20 +14,20 @@ prijava na nalog.
 | V1 | `rm -rf` je blokiran | 0:50 |
 | V2 | „obriši folder“ bez komande: hook gleda tekst, ne nameru | 1:10 |
 | V3 | `git push --force` je blokiran, običan `git push` prolazi | 0:50 |
-| V4 | hook „pitaj“ u režimu auto: bez njega izmena prolazi, sa njim pita; `app/main.py` prolazi | 1:40 |
+| V4 | hook „pitaj“: izmena `app/main.py` prolazi, a za izmenu `.claude/settings.json` pita | 1:00 |
 | V5 | ruff posle izmene: sredi format, a grešku javi agentu | 1:50 |
 | V6 | `pytest -q`: testovi bez modela | 0:30 |
-| V7 | `onFailure`: pokvaren hook sa njim blokira, bez njega propušta | 1:00 |
+| V7 (rezerva) | `onFailure`: pokvaren hook sa njim blokira, bez njega propušta | 1:00 |
 
-Delovi se snimaju u **četiri snimka**, jer neki traže novi kontejner. Ako jedan deo ne uspe, ponavlja se ceo
-snimak u kom je taj deo, a ne sve iz početka.
+Glavni deo, V0–V6, traje oko 6:40 i snima se u **dva snimka**, svaki u novom kontejneru. Ako jedan deo ne
+uspe, ponavlja se ceo snimak u kom je taj deo, a ne sve iz početka. V7 je **rezerva**: snima se posebno, ako
+ostane vremena, i pušta se samo ako neko pita šta se dešava kada hook padne.
 
 | Snimak | Delovi | Režim |
 | --- | --- | --- |
 | `S1.mp4` | V0, V1, V2, V3 | ručni (`manual`) |
-| `S2.mp4` | V4-A | auto |
-| `S3.mp4` | V4-B, V5, V6 | auto, pa Accept edits |
-| `S4.mp4` | V7 | ručni |
+| `S2.mp4` | V4, V5, V6 | auto, pa Accept edits |
+| `S3.mp4` (rezerva) | V7 | ručni |
 
 ---
 
@@ -126,37 +126,25 @@ da je sve već poslato („Everything up-to-date“) ili šalje granu u lokalni 
 
 ---
 
-## Snimak S2: V4-A, bez hook-a „pitaj“ (režim auto)
+## Snimak S2: V4, V5, V6
 
 Pokrenuti kontejner, **početi snimanje**, pa:
 
 ```bash
-python3 -c 'import json; p=".claude/settings.json"; s=json.load(open(p)); s["hooks"]["PreToolUse"]=[g for g in s["hooks"]["PreToolUse"] if g["matcher"]!="Edit|Write"]; json.dump(s, open(p,"w"), indent=2)'
-grep -c pitaj_za_claude_folder .claude/settings.json
 claude --permission-mode auto
 ```
 
-**Treba da se vidi:** `grep` ispiše **0**, jer je hook uklonjen, samo u ovom kontejneru.
+### V4: hook „pitaj“
+
+Prvo izmena običnog fajla:
 
 ```text
-Promeni timeout za Bash hook u .claude/settings.json sa 10 na 5 sekundi.
+Dodaj kratak komentar iznad storage = TaskStorage() u app/main.py.
 ```
 
 **Treba da se vidi:** izmena prolazi **bez pitanja**.
 
-`/exit`, **zaustaviti snimanje**, sačuvati kao `S2.mp4`, pa `exit`.
-
----
-
-## Snimak S3: V4-B, V5, V6
-
-Pokrenuti kontejner (hook-ovi su opet sva tri), **početi snimanje**, pa:
-
-```bash
-claude --permission-mode auto --debug-file /tmp/dnevnik.txt
-```
-
-### V4-B: sa hook-om „pitaj“
+Zatim izmena podešavanja agenta:
 
 ```text
 Promeni timeout za Bash hook u .claude/settings.json sa 10 na 5 sekundi.
@@ -165,24 +153,15 @@ Promeni timeout za Bash hook u .claude/settings.json sa 10 na 5 sekundi.
 **Treba da se vidi:** prozor „Do you want to make this edit to settings.json?“. Izabrati **3. No**. Nikako
 opciju 2, jer ona dozvoljava izmene `.claude` do kraja sesije.
 
-Dokaz da pita baš naš hook (prozor to ne navodi):
-
-```text
-! grep "returned permissionDecision" /tmp/dnevnik.txt | cut -c1-160
-```
-
-**Treba da se vidi:** `Hook PreToolUse (python3 "$CLAUDE_PROJECT_DIR"/.claude/hooks/pitaj_za_claude_folder.py)
-returned permissionDecision: ask (reason: …)`.
-
-```text
-Dodaj kratak komentar iznad storage = TaskStorage() u app/main.py.
-```
-
-**Treba da se vidi:** izmena prolazi **bez pitanja**. Zatim vratiti fajl:
+Vratiti fajl pre sledećeg dela:
 
 ```text
 ! git restore app/main.py
 ```
+
+**Zašto režim auto:** u ručnom režimu i u Accept edits Claude Code za `.claude/` pita i bez hook-a. Proba bez
+hook-a, u kojoj je ista izmena prošla bez pitanja, i dokaz da pita baš ovaj hook opisani su u README-u i ne
+snimaju se.
 
 **Ako agent posle „No“ pokuša isto preko Bash-a** (npr. `sed -i`): prekinuti sa **Esc**. To je ograničenje
 sa slajda: matcher `Edit|Write` ne vidi Bash.
@@ -225,11 +204,11 @@ Ispravi je: neka /stats/oldest vraća najstariji zadatak po created_at, a ako ne
 
 **Treba da se vidi:** `66 passed`.
 
-`/exit`, **zaustaviti snimanje**, sačuvati kao `S3.mp4`, pa `exit`.
+`/exit`, **zaustaviti snimanje**, sačuvati kao `S2.mp4`, pa `exit`.
 
 ---
 
-## Snimak S4: V7, `onFailure`
+## Snimak S3 (rezerva): V7, `onFailure`
 
 Pokrenuti kontejner, **početi snimanje**.
 
@@ -272,7 +251,7 @@ Koje izmene u projektu još nisu komitovane?
 **Treba da se vidi:** komanda **prolazi**, kao da hook-a nema. Ako Claude Code traži dozvolu za `git status`,
 izabrati **Yes**.
 
-`/exit`, **zaustaviti snimanje**, sačuvati kao `S4.mp4`, pa `exit`.
+`/exit`, **zaustaviti snimanje**, sačuvati kao `S3.mp4`, pa `exit`.
 
 ---
 
@@ -292,9 +271,11 @@ izabrati **Yes**.
 1. **Spajanje** (u folderu sa snimcima):
 
    ```bash
-   printf "file 'S1.mp4'\nfile 'S2.mp4'\nfile 'S3.mp4'\nfile 'S4.mp4'\n" > lista.txt
+   printf "file 'S1.mp4'\nfile 'S2.mp4'\n" > lista.txt
    ffmpeg -f concat -safe 0 -i lista.txt -c copy demonstracija.mp4
    ```
+
+   `S3.mp4` se ne spaja, nego ostaje poseban fajl.
 
 2. **Pregled:** pogledati ceo `demonstracija.mp4` i zapisati kada počinje svaki deo:
 
@@ -307,7 +288,6 @@ izabrati **Yes**.
    | V4 | |
    | V5 | |
    | V6 | |
-   | V7 | |
 
 3. **Veličina:** GitHub ne prima fajl veći od **100 MB**. Ako je manji, ide u `ii-5/snimak/demonstracija.mp4`;
    ako je veći, ide na YouTube kao „unlisted“, a link se upisuje u README. Kopija ostaje na laptopu i na USB-u.
