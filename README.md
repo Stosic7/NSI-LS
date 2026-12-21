@@ -1,385 +1,359 @@
-# Claude Code: prvi koraci i osnovni tok rada
+# Claude Agent SDK: sopstveni agent na bazi Claude Code-a
 
-Tutorijal **II-1** za predmet Napredno softversko inženjerstvo (tema: softversko inženjerstvo u eri veštačke
-inteligencije). Luka Stošić, 2374. Odbrana: 23.12.2026.
+Tutorijal **II-7** za predmet Napredno softversko inženjerstvo (tema: softversko inženjerstvo u eri veštačke
+inteligencije). Miljan Mitić, 2389. Odbrana: 23.12.2026.
 
-Na malom REST servisu za listu zadataka pokazujem kako se Claude Code instalira i kako se sa njim radi u četiri
-koraka: **istraži → isplaniraj → implementiraj → komituj**. Ovaj dokument je zamena za seminarski rad i
-uputstvo po kom svako može da ponovi demonstraciju.
+Pomoću Claude Agent SDK-a pravim **Log detektiva**, agenta koji čita logove REST servisa grupe II, nalazi uzrok
+problema i piše izveštaj. Agent koristi istu agentnu petlju kao Claude Code, ali je pokreće moj Python program,
+koji sam bira alate, dozvole i pravila. Ovaj dokument je zamena za seminarski rad i uputstvo po kom svako
+može da ponovi rezultate.
 
-Sadržaj: [Problem](#problem) · [Rešenje](#rešenje-claude-code) · [Poređenje](#kratko-poređenje-sa-konkurencijom) ·
-[Mesto u grupi II](#mesto-teme-u-grupi-ii) · [Preduslovi i troškovi](#preduslovi-i-troškovi) ·
-[Reprodukovanje](#reprodukovanje-korak-po-korak) · [Komande i režimi](#osnovne-komande-i-režimi-rada) ·
-[Ograničenja](#ograničenja) · [Upotreba AI-ja](#upotreba-ai-ja) · [Bezbednost](#bezbednost) ·
-[Literatura](#literatura)
+Ovo je grana `ii-7-agent-sdk` zajedničkog repozitorijuma grupe II (Claude Code). Servis i osnovni rad sa
+Claude Code-om opisani su u README-u teme II-1 na grani `main`.
+
+Sadržaj: [Problem](#problem) · [Rešenje](#rešenje-claude-agent-sdk) · [Kako radi Log detektiv](#kako-radi-log-detektiv) ·
+[Poređenje](#poređenje) · [Mesto u grupi II](#mesto-teme-u-grupi-ii) · [Preduslovi i troškovi](#preduslovi-i-troškovi) ·
+[Reprodukovanje](#reprodukovanje-korak-po-korak) · [Rezultati](#rezultati) · [Ograničenja](#ograničenja) ·
+[Upotreba AI-ja](#upotreba-ai-ja) · [Bezbednost](#bezbednost) · [Struktura](#struktura) · [Literatura](#literatura)
 
 ## Problem
 
-AI asistenti danas pišu kod brzo, ali pisanje koda nikad nije bilo najteži deo posla. Najteže je odlučiti šta
-tačno treba napraviti i obezbediti da je napravljeno ispravno, bezbedno i održivo.
+Claude Code je odličan agent, ali je napravljen za jedan način rada: programer sedi za terminalom, zadaje
+zadatke i odobrava korake. Mnogi poslovi u kojima bi agent pomogao ne izgledaju tako:
 
-Asistent u prozoru za ćaskanje tu pomaže samo delimično:
+- **Nema čoveka za tastaturom.** Analiza logova posle pada servisa, noćna provera ili obrada prijava treba da
+  se pokrenu iz programa, skripte ili rasporeda, a ne iz ćaskanja.
+- **Zadatak nije programiranje.** Agentu ne treba „sve“: ne treba mu da menja fajlove ni da pokreće komande,
+  nego da čita, broji i zaključuje.
+- **Treba kontrola, ne poverenje.** Ako agent radi sam, program mora unapred da odredi šta sme, koliko sme da
+  potroši i gde rezultat završava.
 
-- **Ne vidi projekat.** Zna samo ono što mu nalepiš, pa predlaže kod koji se ne uklapa u postojeći.
-- **Ne može ništa da proveri.** Ne pokreće testove, pa ne zna da li njegov predlog radi.
-- **Sav prenos radiš ručno.** Kopiraš kod tamo i poruke o greškama nazad.
+Pisati sopstvenu agentnu petlju od nule (poziv modela, opis alata, izvršavanje, ponavljanje, upravljanje
+kontekstom, dozvole) je dosta posla i lako se pogreši. Tu petlju je Anthropic već napisao i proverio u
+Claude Code-u.
 
-Agent koji sam čita fajlove, menja ih i pokreće komande rešava ta tri problema, ali otvara četvrti: ako mu
-se sve prepusti, nastaje kod koji niko nije pročitao ni razumeo. Zato alat mora da pruži i kontrolu: da se
-izmena vidi pre nego što se prihvati i da se uvek može vratiti.
+## Rešenje: Claude Agent SDK
 
-## Rešenje: Claude Code
+Claude Agent SDK je biblioteka (Python i TypeScript) koja u sopstveni program ugrađuje **istu agentnu petlju
+koju koristi Claude Code**. Python paket `claude-agent-sdk` u sebi nosi i sam Claude Code (verzija 0.2.198 nosi
+Claude Code 2.1.351), pa ga ne treba posebno instalirati.
 
-Claude Code je agent za programiranje koji radi u terminalu, u folderu projekta. Čita fajlove, menja ih i
-pokreće komande, a programer odlučuje šta mu je dozvoljeno. Postoji i kao dodatak za VS Code i JetBrains,
-kao desktop aplikacija i u pregledaču.
+Karakteristike koje ga čine rešenjem gornjeg problema, i gde se koriste u ovom projektu:
 
-Karakteristike koje ga čine rešenjem gornjeg problema:
+| Karakteristika | Šta rešava | U ovom projektu |
+| --- | --- | --- |
+| `query()`: agentna petlja kao poziv funkcije | agent se pokreće iz programa; poruke stižu kako agent radi | `analiziraj()` u `log_detektiv.py` |
+| Ugrađeni alati Claude Code-a (Read, Grep, Glob, Edit, Bash…) | čitanje i pretraga fajlova bez pisanja sopstvenih alata | dozvoljeni samo `Read`, `Grep`, `Glob` (opcija `tools`) |
+| Sopstveni alati (`@tool` + `create_sdk_mcp_server`) | domensko znanje u obliku funkcije koju model poziva | `sazetak_loga`, `greske_iz_loga` |
+| Dozvole (`allowed_tools`, `permission_mode`) | program odlučuje šta prolazi bez pitanja, a šta se odbija | `dontAsk`: sve što nije odobreno odbija se |
+| Hooks (npr. `PreToolUse`) | provera u kodu pre svakog poziva alata, nezavisno od modela | `proveri_putanju`: brani `.env`, `.git`, `.venv` i sve van repozitorijuma |
+| Izolacija od ličnih podešavanja (`setting_sources=[]`) | ponašanje zavisi samo od programa, ne od CLAUDE.md na računaru | uključeno |
+| Ograničenja (`max_turns`, `max_budget_usd`) | agent ne može da radi ni troši beskonačno | 25 koraka, 0,50 USD |
+| Rezultat sa cenom i tokenima (`ResultMessage`) | trošak se meri, ne pogađa | upisuje se u svaki izveštaj |
 
-| Karakteristika | Šta rešava |
-| --- | --- |
-| Sam čita projekat i pretražuje ga | ne mora mu se ništa lepiti; predlozi se uklapaju u postojeći kod |
-| Pokreće komande (testove, git) | može sam da proveri svoj rad |
-| Režim planiranja | prvo napiše plan i ne dira kod dok plan nije odobren |
-| Režimi dozvola | programer bira da li se pita za svaku izmenu ili ne |
-| Prikaz izmene (diff) pre prihvatanja | svaka izmena se vidi i može da se odbije |
-| Kontrolne tačke i git | urađeno se može vratiti |
+SDK ima i opcije koje ovde ne koristim, a odgovaraju temama kolega: `agents` (subagenti, II-4), `skills`
+(II-3), `plugins` (II-6), `sandbox` (izolovano izvršavanje komandi) i nastavak sesije (`resume`). Proverio
+sam da postoje u instaliranoj verziji 0.2.198.
 
-Tok rada u četiri koraka koristi te karakteristike redom:
+## Kako radi Log detektiv
 
-1. **Istraži.** Agent pročita projekat i objasni ga. Ništa se ne menja.
-2. **Isplaniraj.** U režimu planiranja agent napiše šta će uraditi. Plan se čita i ispravlja.
-3. **Implementiraj.** Agent menja fajlove; svaka izmena se pregleda. Testovi su dokaz da radi.
-4. **Komituj.** Izmena se čuva u istoriji projekta sa porukom koja kaže šta je urađeno.
+```mermaid
+flowchart LR
+    P["log_detektiv.py<br/>(moj program)"] -- "prompt + opcije" --> L
+    subgraph L["Agentna petlja (Agent SDK = Claude Code)"]
+        M["model<br/>claude-sonnet-5-5"] -- "poziv alata" --> H{"hook<br/>proveri_putanju"}
+        H -- dozvoljeno --> T["alati:<br/>sazetak_loga, greske_iz_loga<br/>Read, Grep, Glob"]
+        H -- odbijeno --> M
+        T -- rezultat --> M
+    end
+    T -. čita .-> F[("agent/logovi/*.log<br/>app/*.py")]
+    L -- "izveštaj + cena" --> P
+    P -- upisuje --> R[("agent/izvestaji/*.md")]
+```
 
-Naziv toka je iz kursa Claude Code 101 („explore → plan → code → commit“).
+1. Program šalje prompt „Analiziraj log fajl … i napiši izveštaj“ i opcije: sistemski prompt sa postupkom,
+   alate, dozvole, hook i budžet.
+2. Model sam bira alate. Uobičajen tok je: sažetak loga → greške (500, pa 400) → čitanje fajla na koji
+   pokazuje traceback.
+3. Pre svakog `Read`/`Grep`/`Glob` poziva SDK zove hook. Hook je obična Python funkcija: model je ne može
+   ubediti da propusti `.env`.
+4. Kada model završi, program upisuje izveštaj u `agent/izvestaji/`. **Agent sam ništa ne upisuje**: alate za
+   pisanje uopšte nema.
 
-## Kratko poređenje sa konkurencijom
+### Zašto sopstveni alati
 
-Ostali agenti su teme kolega iz grupe III, pa je ovde samo pregled dostupnosti. Podaci su iz tabele u
-pravilima tutorijala (stanje novembar 2026); za Claude Code sam ih proverio na zvaničnoj stranici 28.11.2026.
+Log ima stotine redova, a svaki traceback desetine. Model bi mogao sve da pročita alatom `Read`, ali bi to
+koštalo mnogo tokena i lako bi prevideo bitno. Funkcije u `alati_za_logove.py` u Pythonu, besplatno i uvek
+isto, prebroje zahteve po statusu, endpoint-u i klijentu, izdvoje greške sa krajem traceback-a i podele log
+na intervale da bi se video **trend trajanja**. Model dobija kratak tekst i rasuđuje nad njim. Ove funkcije ne
+znaju ništa o SDK-u, pa se testiraju običnim pytest-om, bez API ključa.
 
-| Alat | Besplatno | Plaćeno | Tema |
-| --- | --- | --- | --- |
-| **Claude Code** | ne; alat je besplatan, ali traži plan ili API ključ | Pro 20 USD mesečno i više | II-1 do II-7 |
-| OpenAI Codex | ograničeno, uz besplatan ChatGPT nalog | ChatGPT Plus oko 20 USD mesečno | III-1 |
-| GitHub Copilot | Copilot Student za studente; Copilot Free sa malim limitom | Copilot Pro i više | III-2 |
-| Cursor | besplatan nivo sa ograničenjima | Pro i više | III-3 |
-| Google Antigravity | individualni plan sa nedeljnim limitom | Google AI Pro / Ultra | III-4 |
+### Servis, logovi i kvarovi
 
-Šta ova tema ističe kod Claude Code-a: režim planiranja u kom agent ne menja kod, više režima dozvola između
-kojih se prelazi jednom prečicom, i isti alat u terminalu i u editoru. Da li i kako to rade drugi alati
-pokazuju teme III-1 do III-4, a poređenje po kvalitetu rezultata na istom zadatku je tema III-6. Ovde tih
-poređenja nema, jer druge alate nisam isprobao.
+Zajednički servis grupe (FastAPI, tema II-1) nije imao logove, pa sam na svojoj grani dodao:
+
+- `app/logovanje.py`: middleware koji svaki zahtev upisuje kao jedan JSON red (vreme, ID zahteva, metod,
+  putanja, status, trajanje, klijent, a kod greške i traceback);
+- `app/kvarovi.py`: dva kvara koji se uključuju promenljivom okruženja `NSI_KVAR` i **podrazumevano su
+  isključeni**, pa testovi teme II-1 prolaze bez izmena;
+- `app/sat.py`: sat koji generator logova može da zameni lažnim.
+
+`agent/generisi_logove.py` pravi tri loga kroz pravi middleware, ali bez pokretanja servera, sa lažnim satom
+(15 minuta saobraćaja za sekundu) i fiksnim semenom (isti rezultat svaki put):
+
+| Log | Šta se desilo | Gde je uzrok |
+| --- | --- | --- |
+| `pad.log` | od 09:06 `PATCH` obrisanog zadatka vraća 500 umesto 404 | servis: `self._tasks[task_id]` umesto `.get()` u `app/storage.py` |
+| `usporenje.log` | `GET /tasks` raste od nekoliko ms do 13 s; sve ostalo je brzo | servis: čekanje koje raste sa kvadratom broja zadataka |
+| `los_klijent.log` | talas odgovora 422 i 404 | **klijent** `import-skripta/0.9`; servis je ispravan |
+
+Treći scenario je tu namerno: proverava da li agent razlikuje grešku servisa od greške klijenta ili „po
+šablonu“ traži grešku u kodu.
+
+## Poređenje
+
+Poređenje je sa temama kolega, u dogovoru sa njima:
+
+| Pristup | Ko piše petlju | Kada je pravi izbor |
+| --- | --- | --- |
+| Claude Code interaktivno (II-1 do II-6) | Anthropic | programer radi sa agentom i odobrava korake |
+| Mini-agent od ~200 linija (I-5) | ja, sve | učenje kako agent radi iznutra; potpuna kontrola, ali sve se piše i održava ručno |
+| `claude -p` u CI/CD (VIII-3) | Anthropic | jedan zadatak iz komandne linije ili GitHub Action-a, bez sopstvenog koda |
+| **Agent SDK (ova tema)** | Anthropic; ja biram alate, dozvole, hooks | agent kao deo sopstvenog programa, sa sopstvenim alatima i obradom rezultata |
+| Analiza logova sa MCP pristupom (VIII-7) | zavisi od alata | ista vrsta zadatka; tamo je fokus na održavanju i incidentima, ovde na tome kako se agent pravi |
+
+Druge biblioteke za pravljenje agenata (npr. OpenAI Agents SDK, LangGraph) nisam isprobao, pa ih ne poredim.
 
 ## Mesto teme u grupi II
 
-Ovo je prva tema u grupi i pokriva osnovu na koju se ostale nadovezuju. Ostale teme se ovde samo pominju:
+Ovo je poslednja tema u grupi: sve što su kolege pokazale u Claude Code-u ovde se koristi iz programa.
 
-| Tema | Šta pokriva | Veza sa ovom temom |
+| Tema | Šta pokriva | Kako se pojavljuje ovde |
 | --- | --- | --- |
-| **II-1 (ova)** | instalacija, prijava, komande, režimi, tok rada u četiri koraka | |
-| II-2 | CLAUDE.md, podešavanja i dozvole | ovde se režimi dozvola samo prikazuju; kako se trajno podešavaju je II-2 |
-| II-3 | Agent Skills | uputstva koja agent učitava po potrebi |
-| II-4 | Subagents | podela posla na više agenata |
-| II-5 | Hooks | automatske radnje pre i posle izmena |
-| II-6 | Plugins | pakovanje svega navedenog za deljenje |
-| II-7 | Agent SDK | ista petlja agenta u sopstvenoj aplikaciji |
-
-Projekat u ovom repozitorijumu je mali REST servis sa testovima, kakav pravila predlažu kao zajednički primer
-grupe II.
+| II-1 | Claude Code, tok rada | isti servis; ista petlja, ali bez terminala |
+| II-2 | podešavanja i dozvole | `tools`, `allowed_tools`, `permission_mode="dontAsk"`, `setting_sources=[]` |
+| II-3 | Agent Skills | opcija `skills` postoji; ovde nije korišćena |
+| II-4 | Subagents | opcija `agents` postoji; ovde nije korišćena |
+| II-5 | Hooks | `PreToolUse` hook `proveri_putanju`, napisan kao Python funkcija |
+| II-6 | Plugins | opcija `plugins` postoji; ovde nije korišćena |
+| **II-7 (ova)** | Agent SDK | sopstveni agent za analizu logova |
 
 ## Preduslovi i troškovi
 
-**Datum provere uslova i cena: 28.11.2026.** Izvori: `code.claude.com/docs/en/setup` i `claude.com/pricing`.
+**Datum provere uslova i cena: 18.12.2026.**
 
 | Šta | Potrebno |
 | --- | --- |
-| Računar | macOS 13.0+, Windows 10 (1809+) ili Linux; 4 GB RAM; internet |
-| Softver | Python 3.10 ili noviji, git |
-| Nalog | Claude nalog sa planom Pro, Max, Ultra, Team ili Enterprise, ili API ključ |
+| Računar | Windows, macOS ili Linux; običan laptop; internet |
+| Softver | Python 3.10 ili noviji (korišćen 3.11.0 na Windows-u), git |
+| Nalog | Claude Console nalog (platform.claude.com) sa **API ključem i kreditom** |
 
-Besplatan claude.ai plan **ne uključuje** Claude Code.
+**Claude Pro pretplata nije dovoljna.** Dokumentacija Agent SDK-a traži prijavu API ključem; pretplatu sam
+koristio samo za razvoj. Besplatna varijanta ne postoji.
 
-| Varijanta | Cena | Napomena |
-| --- | --- | --- |
-| Claude Pro | 20 USD mesečno | preporučena; dovoljna za ovu demonstraciju |
-| Claude Max | 100 USD mesečno | ovu sam koristio; veći limiti, isti alat |
-| Claude Ultra | 200 USD mesečno | nije potrebna |
-| `ollama launch claude` sa besplatnim Ollama Cloud modelom | 0 USD | **nisam isprobao**; vidi napomenu ispod |
+API se plaća unapred kupljenim kreditom: kredit traje godinu dana od kupovine i ne vraća se. Cena modela
+`claude-sonnet-5-5` na dan provere: 2 USD na milion ulaznih tokena, 10 USD na milion izlaznih, 2,50 USD za
+upis u keš (5 minuta) i 0,10 USD za čitanje iz keša (zvanična stranica sa cenama).
 
-Procenjeni trošak ponavljanja: **20 USD** za jedan mesec plana Pro, ili ništa ako plan već postoji. Jedno
-izvođenje demonstracije je mali zadatak: agent radi oko tri minuta. Koliki je to deo limita na planu Pro
-nisam merio, jer sam koristio Max.
+Izmereni troškovi (cena koju SDK vrati, upisana u podnožje svakog izveštaja):
 
-**Besplatna varijanta.** Prema Ollama dokumentaciji, komanda `ollama launch claude` pokreće Claude Code nad
-modelom koji nije Anthropic-ov, lokalnim ili iz Ollama Cloud-a (potreban je Ollama 0.15+ i model koji podržava
-alate, sa kontekstom od bar 64 hiljade tokena). Prema pravilima tutorijala, osnovni tok rada se tako može
-prikazati, ali uz slabiji kvalitet i limite. Ovu varijantu nisam isprobao, pa ne tvrdim da demonstracija
-sa njom prolazi isto.
+| Pokretanje | Koraka | Trajanje | Cena |
+| --- | --- | --- | --- |
+| `pad.log` | 6 | 17 s | 0,0445 USD |
+| `usporenje.log` | 8 | 23 s | 0,0478 USD |
+| `los_klijent.log` | 4 | 18 s | 0,0257 USD |
+| `usporenje.log`, sa trendom trajanja | 8 | 22 s | 0,0493 USD |
+| **Ukupno (4 pokretanja)** | | | **0,168 USD** |
+
+Procenjeni trošak ponavljanja: oko **0,04 USD po pokretanju**, pa kredit od 5 USD dostaje za oko sto
+pokretanja. Testovi (`pytest`) ne zovu model i ne koštaju ništa. Svako pokretanje je ograničeno na 0,50 USD
+(`--budzet`).
 
 ## Reprodukovanje korak po korak
 
-### 1. Instalacija Claude Code-a
+Komande su za PowerShell na Windows-u, iz korena repozitorijuma; na macOS/Linux-u umesto
+`.venv\Scripts\Activate.ps1` ide `source .venv/bin/activate`.
 
-macOS, Linux ili WSL:
+### 1. Kod i paketi
 
-```bash
-curl -fsSL https://claude.ai/install.sh | bash
-```
-
-Provera (otvoriti nov prozor terminala):
-
-```bash
-claude --version
-```
-
-Ispisuje broj verzije. Demonstracija je isprobana na verziji 2.1.197.
-
-Prva prijava: pokrenuti `claude` u bilo kom folderu i pratiti uputstva u pregledaču. Za VS Code: u
-Extensions potražiti „Claude Code“ (izdavač Anthropic).
-
-### 2. Pokretanje projekta
-
-```bash
+```powershell
 git clone https://github.com/Stosic7/NSI-LS.git
 cd NSI-LS
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+git switch ii-7-agent-sdk
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r agent\requirements.txt
+```
+
+Ako PowerShell odbije `Activate.ps1`: `Set-ExecutionPolicy -Scope Process RemoteSigned`, pa ponovo.
+
+### 2. Testovi (besplatno, bez ključa)
+
+```powershell
 pytest -q
 ```
 
-Očekivan ispis: `12 passed`. Komande su za macOS i Linux; na Windows-u se okruženje aktivira sa
-`.venv\Scripts\activate`.
+Očekivano: `40 passed` (12 testova teme II-1, 8 za logovanje i generator, 20 za agenta). Jedno upozorenje
+dolazi iz paketa FastAPI (`opentelemetry._logs`) i nije u vezi sa ovim kodom.
 
-Servis se pokreće ovako:
+### 3. API ključ
 
-```bash
-uvicorn app.main:app --reload
+Na platform.claude.com kupiti kredit i napraviti API ključ. Zatim:
+
+```powershell
+Copy-Item agent\.env.example .env
+notepad .env
 ```
 
-Radi na http://127.0.0.1:8000, a dokumentacija koju pravi FastAPI je na http://127.0.0.1:8000/docs.
+U `.env` upisati ključ posle `ANTHROPIC_API_KEY=`. Fajl `.env` je u `.gitignore`; ključ se nikad ne upisuje u
+`.env.example`.
 
-| Metod | Putanja | Opis | Odgovor |
-| --- | --- | --- | --- |
-| GET | `/health` | provera da servis radi | 200 |
-| POST | `/tasks` | pravi zadatak | 201; 422 za prazan naslov |
-| GET | `/tasks` | vraća sve zadatke | 200 |
-| GET | `/tasks/{id}` | vraća jedan zadatak | 200; 404 ako ne postoji |
-| PATCH | `/tasks/{id}` | menja poslata polja zadatka | 200; 404 ako ne postoji |
-| DELETE | `/tasks/{id}` | briše zadatak | 204; 404 ako ne postoji |
+### 4. Agent
 
-### 3. Demonstracija
-
-Cilj: dodati u `GET /tasks` filtriranje po statusu (`?done=true|false`) i pretragu po naslovu
-(`?search=tekst`), sa testovima. Te funkcionalnosti na grani `main` namerno nema; dodaje je agent.
-
-Priprema: privremena grana, da glavna ostane netaknuta.
-
-```bash
-git switch main
-git switch -c proba
-claude
+```powershell
+python -m agent.log_detektiv agent/logovi/pad.log
+python -m agent.log_detektiv agent/logovi/usporenje.log
+python -m agent.log_detektiv agent/logovi/los_klijent.log
 ```
 
-Promptovi su i u [demo/promptovi.md](demo/promptovi.md), a šta se pri tom govori u
-[demo/scenario.md](demo/scenario.md). Slajdovi su u
-[prezentacija/claude-code-prvi-koraci.pdf](prezentacija/claude-code-prvi-koraci.pdf), a rezervni snimak
-demonstracije biće u [snimak/](snimak/UPUTSTVO.md).
+Na ekranu se vidi svaki korak agenta, npr.:
 
-**Korak 1: istraži**
+```
+ → sazetak_loga agent/logovi/pad.log
+ → greske_iz_loga agent/logovi/pad.log (od 500)
+ → Read app/storage.py
+ → Read app/main.py
+ → greske_iz_loga agent/logovi/pad.log (od 400)
 
-```text
-Objasni mi ukratko ovaj projekat: čemu služi svaki fajl u app/ i tests/ i kojom komandom se pokreću testovi. Ništa ne menjaj.
+Ishod: success · koraka 6 · cena 0.0445 USD
+Izveštaj: agent\izvestaji\pad-20261218-112953.md
 ```
 
-**Korak 2: isplaniraj.** Pritiskati Shift+Tab dok u statusnoj liniji ne piše `plan mode on` (broj pritisaka
-zavisi od verzije), pa uneti:
+Opcije: `--model` (podrazumevano `claude-sonnet-5-5`) i `--budzet` u USD (podrazumevano 0,50).
 
-```text
-Hoću da GET /tasks dobije dva opciona query parametra:
-- done (true ili false): vraća samo završene ili samo nezavršene zadatke;
-- search (tekst): vraća zadatke čiji naslov sadrži taj tekst, bez razlike velikih i malih slova.
-Parametri mogu da se kombinuju. Bez parametara ponašanje ostaje isto kao sada.
-Filtriranje stavi u TaskStorage.list_all u app/storage.py, a u app/main.py samo prosledi parametre.
-Testove dodaj u tests/test_tasks.py. Postojeće testove i README.md ne menjaj.
+### 5. Logovi ispočetka i pravi servis (nije obavezno)
+
+```powershell
+python -m agent.generisi_logove
 ```
 
-Kad se plan pojavi, ne pritiskati Enter (prva opcija odobrava plan u režimu Auto). Izabrati opciju za izmenu
-plana, „No, keep planning“ (u verziji 2.1.197 zove se „Tell Claude what to change“), i ispraviti ga:
+ponovo pravi sva tri loga; zbog fiksnog semena isti su kao u repozitorijumu (osim putanja u traceback-u ako
+se pokreće na drugom sistemu).
 
-```text
-Dopuni plan sa dva testa: da neispravna vrednost, na primer done=mozda, vraća 422, i da pretraga ne gleda opis (description), samo naslov.
+Servis se može pokrenuti i sa uključenim kvarom, pa agent čita njegov pravi log:
+
+```powershell
+$env:NSI_KVAR = "pad"
+uvicorn app.main:app
+# u drugom terminalu poslati nekoliko zahteva, npr. na http://127.0.0.1:8000/docs
+python -m agent.log_detektiv logs/app.log
+Remove-Item Env:NSI_KVAR
 ```
 
-**Korak 3: implementiraj.** Izabrati „Yes, manually approve edits“. Svaku izmenu pročitati i prihvatiti.
-Zatim samostalno pokrenuti testove i pogledati sve izmene:
+## Rezultati
 
-```text
-! pytest -q
-```
+Sva četiri izveštaja su u [agent/izvestaji/](agent/izvestaji/). Svaku brojku, vreme, ID zahteva i liniju koda iz njih
+proverio sam u logovima i kodu.
 
-```text
-/diff
-```
+| Log | Zaključak agenta | Tačno? |
+| --- | --- | --- |
+| `pad.log` | servis; `KeyError` u `app/storage.py:41`; isti zahtev je pre 09:06 vraćao 404 | da |
+| `usporenje.log` | servis; `list_all()` u `app/storage.py`; „raste monotono kroz svih pet intervala“ | da |
+| `los_klijent.log` | **klijent** `import-skripta/0.9`; „servis ne treba menjati“; kod nije ni otvarao | da |
 
-Očekivano: tri izmenjena fajla (`app/storage.py`, `app/main.py`, `tests/test_tasks.py`) i oko 20 testova
-koji prolaze. Tačan broj novih testova se razlikuje od izvođenja do izvođenja.
+Dva zapažanja:
 
-**Korak 4: komituj**
-
-```text
-Komituj ove izmene. Poruka neka bude na srpskom, latinicom sa slovima č, ć, š, ž, đ: u prvom redu šta je dodato, ispod toga jedna rečenica o tome kako radi.
-```
-
-```text
-! git log --oneline -3
-```
-
-```text
-! git diff main --stat
-```
-
-### 4. Poređenje sa referentnim rešenjem
-
-Na grani `referentno-resenje` je isto rešenje, unapred urađeno radi poređenja:
-
-```bash
-git diff main origin/referentno-resenje -- app tests
-```
-
-Rezultat agenta ne mora biti isti od slova do slova. Bitno je tri stvari: da u `list_all` stoji
-`if done is not None` (inače `done=false` ne filtrira), da pretraga gleda samo naslov i da stari testovi
-nisu menjani.
-
-### 5. Vraćanje na početak
-
-```bash
-git switch main
-git branch -D proba
-```
-
-Ako je na grani `proba` ostalo nekomitovanih izmena, pre toga `git restore .` i `git clean -fd`.
-
-Tag `pocetak` označava stanje projekta pre ikakvog rada sa agentom i služi samo za pregled
-(`git show pocetak`). Ne koristiti `git reset --hard pocetak`: to bi sa glavne grane obrisalo sve kasnije
-komitove.
-
-## Osnovne komande i režimi rada
-
-Provereno u dokumentaciji 28.11.2026. Potpun spisak sa izvorima je u
-[priprema/cinjenice-claude-code.md](priprema/cinjenice-claude-code.md).
-
-| Iz terminala | Šta radi |
-| --- | --- |
-| `claude` | pokreće sesiju u tekućem folderu |
-| `claude "pitanje"` | sesija sa početnim pitanjem |
-| `claude -p "pitanje"` | jedan odgovor, pa izlaz (za skripte) |
-| `claude -c` | nastavlja poslednji razgovor u ovom folderu |
-| `claude --permission-mode plan` | sesija počinje u režimu planiranja |
-
-| U sesiji | Šta radi |
-| --- | --- |
-| `/help` | spisak komandi |
-| `/clear` | nov razgovor, prazan kontekst |
-| `/plan` | režim planiranja |
-| `/diff` | pregled izmena |
-| `/rewind` | vraća kod i razgovor na raniju tačku |
-| `/model` | bira model |
-| `! komanda` | izvršava komandu u terminalu bez izlaska iz alata |
-| `@fajl` | ubacuje fajl u poruku |
-| Shift+Tab | menja režim dozvola |
-| Esc | prekida agenta; urađeno ostaje |
-
-| Režim dozvola | Šta agent radi bez pitanja |
-| --- | --- |
-| Manual (`default`) | samo čita |
-| Accept edits | čita i menja fajlove |
-| Plan | čita i istražuje; kod ne menja |
-| Auto | sve, uz pozadinsku proveru bezbednosti |
-
-Od verzije 2.1.283 sesija počinje u režimu Auto. Za pregled svake izmene, kao u ovoj demonstraciji, treba
-preći u Manual ili pri odobravanju plana izabrati „Yes, manually approve edits“.
+- Agent je razlikovao šta zna od onoga što zaključuje: „sam log ne beleži kada je kvar uključen, pa je to
+  zaključak iz koda i vremenskog redosleda“.
+- Bolji alat daje jači dokaz. Pre dodavanja trenda trajanja agent je za usporenje napisao „nisam pregledao
+  pojedinačne zahteve u sredini loga“; posle je isti model nad istim logom naveo tabelu po intervalima.
 
 ## Ograničenja
 
-Šta alat nije uradio kako treba u mojim probama. Svaka stavka je stvarni slučaj.
+Šta nije uspelo ili ne treba prihvatiti bez provere. Stavke označene datumom su stvarni slučajevi.
 
-**Proba 29.11.2026.** (Claude Code 2.1.197, model Claude Opus 4.8, bez interaktivnog prikaza):
-
-- **Pogrešno je prebrojao testove.** Tri puta je napisao da projekat ima 13 testova. Ima ih 12.
-- **Izgubio je naša slova u poruci komita.** U odgovoru je poruku prikazao ispravno, a u stvarni komit
-  upisao „zavrsene“, „vraca“, „sadrzi“. Vidi se tek u `git log`. Zato prompt sada izričito traži ta slova.
-- **Usred rada je prešao na engleski**, iako su svi promptovi bili na srpskom.
-- **Rezultat nije isti od probe do probe.** Napisao je 8 testova sa drugačijim imenima, a referentno rešenje
-  ima 7. Kod je ispravan, ali ko očekuje identičan ishod, neće ga dobiti.
-- **Prvi plan nije imao granične slučajeve** (neispravan `done`, pretraga po opisu) dok ih nisam tražio.
-  Plan je onoliko potpun koliko je zahtev precizan.
-
-Šta je uradio dobro, a moglo je da krene naopako: kada nije dobio dozvolu da pokrene testove, to je i
-napisao, umesto da tvrdi da prolaze.
-
-Opšta ograničenja:
-
-- **Nije besplatan.** Bez plana ili API ključa ne radi; besplatna varijanta ide preko drugog modela i nisam
-  je isprobao.
-- **Zavisi od mreže i limita.** Zato postoji rezervni snimak demonstracije.
-- **Kontrolne tačke nisu zamena za git.** Vraćaju izmene koje je agent napravio u fajlovima, ali ne i ono
-  što je uradio komandama u terminalu.
-- **Alat se brzo menja.** Početni režim rada zavisi od verzije, a tabela cena u pravilima predmeta i zvanična
-  stranica već se razlikuju u nazivu plana od 200 USD. Sve tvrdnje ovde važe za datum provere.
-- **Odgovornost ostaje na programeru.** Agent ne zna šta je tačno trebalo napraviti; to proverava onaj ko
-  čita plan, diff i testove.
+- **Sitne netačnosti u izveštaju (18.12.).** Za `los_klijent.log` agent je napisao da je među pet
+  najsporijih zahteva samo jedan neuspešan; alat mu je pokazao tri (još dva sa 404). Za `usporenje.log` je
+  procenio „oko 80 zadataka“ (stvarno 82), uz napomenu da je to njegova procena. Izveštaj treba proveriti
+  pre nego što se na osnovu njega nešto radi.
+- **Kvarovi su obeleženi u kodu (18.12.).** Komentar „KVAR (tema II-7)“ i fajl `app/kvarovi.py` agent
+  pročita, pa deo nalaza za `pad` i `usporenje` dolazi iz oznake, a ne samo iz istrage. Ostavljeno je tako
+  da bi kod bio razumljiv na odbrani. Scenario „loš klijent“ i hronologija u scenariju „pad“ ne zavise od
+  oznake.
+- **Alat je ograničavao zaključke (18.12.).** Prvobitno je `greske_iz_loga` prikazivao 5 zapisa, pa je agent
+  dva 404 morao da pogađa, a bez trenda je rast trajanja zaključivao posredno. Oba su ispravljena; agent
+  vidi onoliko koliko mu alati pokažu.
+- **Rezultat nije isti od pokretanja do pokretanja.** Model nije deterministički: redosled alata i tekst
+  izveštaja se menjaju. Zato testovi proveravaju alate, hook i podešavanja, a ne tekst izveštaja. Koliko
+  često se menja i sam zaključak nisam merio (po jedno pokretanje za `pad` i `los_klijent`, dva za
+  `usporenje`).
+- **Hook nije izolacija.** Hook proverava putanju koju alat dobije. `Grep` bez putanje pretražuje ceo
+  repozitorijum; da li tada preskače `.env` zavisi od samog alata i to nisam proverio. Prava zaštita tajni je
+  da se agent pokreće bez njih ili u izolovanom okruženju (opcija `sandbox`, kontejner).
+- **Logovi su veštački.** Napravljeni su generatorom, sa tri jasna kvara. U pravom sistemu ima šuma,
+  više istovremenih uzroka i logova iz više servisa.
+- **Nije besplatno i zavisi od mreže.** Bez API kredita i interneta agent ne radi; zato postoji rezervni
+  snimak demonstracije.
+- **Alat se brzo menja.** Verzije paketa su zakucane (`agent/requirements.txt`), a cene i uslovi važe za datum
+  provere.
 
 ## Upotreba AI-ja
 
-Upotreba AI-ja je u ovom tutorijalu i tema i alat. Tačno šta je čime rađeno:
-
 | Šta | Čime | Moja uloga |
 | --- | --- | --- |
-| Početni projekat (`app/`, `tests/`) | Claude Code (desktop aplikacija, model Claude Fable 5.2) | zadao sam opis servisa i testova |
-| Referentno rešenje (grana `referentno-resenje`) | isto | zadao sam funkcionalnost |
-| Ovaj README, scenario i promptovi | isto | odluke o sadržaju i formatu |
-| Prezentacija i beleške za govor | isto; slajdove pravi skripta `prezentacija/izvor/napravi.js` | izbor formata (PowerPoint) |
-| Provera činjenica u dokumentaciji | isto, čitanjem zvaničnih stranica | |
-| Proba promptova 29.11. | Claude Code 2.1.197 (model Claude Opus 4.8) | |
-| Demonstracija na času | Claude Code, uživo | ja zadajem promptove, čitam plan i izmene |
+| Plan projekta, izbor scenarija i ograničenja agenta | Claude (aplikacija Claude, model Claude Opus 5.5) | sve odluke: jezik, zadatak agenta, kvarovi, dozvole, struktura repozitorijuma |
+| Kod: `app/logovanje.py`, `app/sat.py`, `app/kvarovi.py`, `agent/*.py` | isto | pregled, pokretanje na svom računaru, pitanja o svakom delu |
+| Testovi (`tests/test_logovanje.py`, `tests/test_agent.py`) | isto | pokretanje na Windows-u (40/40) |
+| Ovaj README i `STANJE.md` | isto | odluke o sadržaju; provera |
+| Provera izveštaja agenta u odnosu na logove | isto (skriptom nad logovima) | čitanje izveštaja i rezultata provere |
+| Analiza logova (sam agent) | Claude Agent SDK 0.2.198, model `claude-sonnet-5-5` | pokretanje, plaćanje API kredita |
 
-Kod koji nastaje na demonstraciji agent piše pred publikom; ništa nije pripremljeno unapred na grani na
-kojoj se radi. Referentno rešenje stoji na posebnoj grani i služi samo za poređenje.
-
-Pravilo predmeta je „ne prihvataj kod koji ne razumeš“. Pitanja o kodu i alatu kroz koja sam prolazio, sa
-odgovorima, su u [priprema/pitanja-profesora.md](priprema/pitanja-profesora.md).
+Pravilo predmeta je „ne prihvataj kod koji ne razumeš“. Ceo kod je napisan da bude čitljiv: komentari su na
+srpskom, a svaka odluka je objašnjena u kodu i u [STANJE.md](STANJE.md).
 
 ## Bezbednost
 
-- U repozitorijumu nema tajni. Projektu nije potreban nijedan ključ; `.gitignore` ipak isključuje `.env` i
-  lokalna podešavanja alata.
-- Agentu ne treba slati poverljive podatke: sve što pročita odlazi modelu.
-- Agent izvršava komande na računaru. U režimu Manual pita za svaku; opasnije režime koristiti samo u
-  projektu koji je pod git-om.
+- **API ključ je samo u `.env`**, koji git ne prati. U repozitorijumu je samo šablon `agent/.env.example`.
+- **Agent samo čita.** Nema alate za pisanje ni za pokretanje komandi; režim `dontAsk` odbija sve što nije
+  unapred dozvoljeno; hook brani `.env`, `.git`, `.venv` i sve van repozitorijuma.
+- **Sve što agent pročita odlazi modelu.** Pravi logovi mogu da sadrže lične podatke, tokene i lozinke; pre
+  slanja ih treba očistiti. Ovde su logovi veštački.
+- **Trošak je ograničen** budžetom po pokretanju (`max_budget_usd`) i brojem koraka (`max_turns`).
 
-## Struktura repozitorijuma
+## Struktura
+
+Grana `ii-7-agent-sdk`. Kod agenta je u `agent/`; izmene u `app/` su male i obeležene. Folderi `demo/`,
+`prezentacija/`, `priprema/` i `snimak/` na ovoj grani sadrže materijal teme II-7 (materijal teme II-1 je na
+grani `main`).
 
 ```
-app/            servis: modeli, skladište u memoriji, endpoint-i
-tests/          automatski testovi
-demo/           scenario demonstracije i tačni promptovi
-priprema/       proverene činjenice o alatu, pitanja i odgovori
-prezentacija/   slajdovi (.pptx i .pdf), beleške za govor, skripta kojom su slajdovi napravljeni
-snimak/         uputstvo za snimanje; rezervni snimak demonstracije (još nije snimljen)
-STANJE.md       dnevnik rada
+agent/
+  log_detektiv.py      agent: opcije SDK-a, sopstveni alati, hook, izveštaj
+  alati_za_logove.py   obične funkcije za čitanje logova (sažetak, greške, trend)
+  generisi_logove.py   pravi tri primera loga
+  logovi/              pad.log, usporenje.log, los_klijent.log
+  izvestaji/           izveštaji agenta
+  requirements.txt     paketi servisa + claude-agent-sdk, python-dotenv
+  .env.example         šablon za API ključ
+app/
+  logovanje.py, sat.py, kvarovi.py   novo (tema II-7)
+  main.py, storage.py                dve linije, odnosno grane sa kvarovima
+tests/
+  test_logovanje.py, test_agent.py   novo (tema II-7)
+demo/            scenario demonstracije (u izradi)
+prezentacija/    slajdovi (.pdf i .pptx) i beleške za govor (u izradi)
+priprema/        pitanja i odgovori za odbranu (u izradi)
+snimak/          uputstvo za snimanje i rezervni snimak (u izradi)
+STANJE.md        dnevnik rada i odluke
 ```
-
-Grane: `main` (sve osim rešenja), `referentno-resenje` (rešenje za poređenje).
 
 ## Literatura
 
-- Anthropic Academy, Claude Code 101: https://academy.claude.com/courses/claude-code-101
-- Claude Code, Quickstart: https://code.claude.com/docs/en/quickstart
-- Claude Code, Best practices: https://www.anthropic.com/engineering/claude-code-best-practices
-- Claude Code, dokumentacija: https://code.claude.com/docs/en/overview
-- Ollama, Claude Code integracija: https://docs.ollama.com/integrations/claude-code
-- A. Osmani, *Beyond Vibe Coding: From Coder to AI-Era Developer*, O'Reilly, 2025.
-- F. P. Brooks, „No Silver Bullet: Essence and Accidents of Software Engineering“, IEEE Computer, 1987.
+- Claude Agent SDK, pregled: https://platform.claude.com/en/docs/agent-sdk/overview
+- Claude Agent SDK, Python referenca: https://code.claude.com/docs/en/agent-sdk/python
+- Claude Agent SDK, hooks i dozvole: https://code.claude.com/docs/en/agent-sdk/hooks,
+  https://code.claude.com/docs/en/agent-sdk/permissions
+- Claude Cookbooks: https://github.com/anthropics/claude-cookbooks
+- Anthropic, „Building effective agents“: https://www.anthropic.com/engineering/building-effective-agents
+- Cene API-ja: https://platform.claude.com/en/docs/about-claude/pricing
+- Plaćanje API-ja (kredit): https://support.claude.com/en/articles/8977456

@@ -2,7 +2,7 @@
 
 Proveravaju sopstvene alate, hook i podešavanja. Rad samog modela se ne može
 proveriti testom koji uvek daje isti rezultat; to se vidi u izveštajima u
-agent/izvestaji/ i u odeljku „Ograničenja“ u agent/README.md.
+agent/izvestaji/ i u odeljku „Ograničenja“ u README.md.
 """
 
 import asyncio
