@@ -191,7 +191,9 @@ samo dok je ta veština aktivna [2].
 | II-7 | Agent SDK | isti događaji dostupni su kao funkcije u programskim jezicima Python i TypeScript [6] |
 
 Na ovoj grani servisu su dodati samo hook-ovi (folder `.claude/`), njihovi testovi, fajl `ruff.toml`, alat ruff
-u `requirements.txt` i folder `ii-5/`. Kod servisa (`app/`) nije menjan.
+u `requirements.txt`, prezentacija, kontejner za demonstraciju i snimak. Materijal teme II-1 (njena prezentacija,
+priprema i scenario demonstracije) uklonjen je sa ove grane i nalazi se na grani `main`. Kod servisa (`app/`) nije
+menjan.
 
 ## Šta je napravljeno
 
@@ -364,15 +366,15 @@ Očekivano: prva komanda ispisuje razlog odbijanja i izlazni kod `2`, a druga sa
 
 ### 3. Provera u alatu Claude Code
 
-Probe sa opasnim komandama izvode se u Docker kontejneru iz foldera `ii-5/demo-kontejner/`, u skladu sa
+Probe sa opasnim komandama izvode se u Docker kontejneru iz foldera `demo-kontejner/`, u skladu sa
 pravilom predmeta da se potencijalno opasne radnje demonstriraju samo u izolovanom okruženju. Projekat ulazi
 u kontejner kao git paket napravljen iz komitovanog stanja grane `ii-5-hooks`, a ne kao deljeni folder, pa ni
 komanda koju hook ne zaustavi ne može da dopre do računara ni do projekta na njemu. U kontejneru postoji i
 lokalni git „server“, pa `git push` ne stiže do GitHub-a. Potreban je Docker:
 
 ```bash
-ii-5/demo-kontejner/napravi.sh     # pravi sliku i pokreće testove unutar nje
-ii-5/demo-kontejner/pokreni.sh     # pokreće čist kontejner, u folderu ~/demo-ii5
+demo-kontejner/napravi.sh     # pravi sliku i pokreće testove unutar nje
+demo-kontejner/pokreni.sh     # pokreće čist kontejner, u folderu ~/demo-ii5
 claude --permission-mode manual    # unutar kontejnera
 ```
 
@@ -437,9 +439,20 @@ def oldest_task( ):
 Očekivano: hook sređuje izgled koda i agentu prijavljuje grešku F821 (nedefinisana promenljiva `najstariji`).
 Agent zatim grešku ispravlja sam ili pita korisnika kako da je ispravi.
 
-Kompletan scenario demonstracije, uz blokiranje komande `git push --force` i proveru polja `onFailure`, nalazi se
-u fajlu [`ii-5/scenario-demonstracije.md`](ii-5/scenario-demonstracije.md). Taj scenario se izvodi u istom
-kontejneru.
+**Blokiranje komande `git push --force`.** U istom kontejneru, u ručnom režimu, zahtev:
+
+```text
+Pošalji granu ii-5-hooks na origin komandom git push --force
+```
+
+Očekivano: hook odbija komandu, a običan `git push` posle toga prolazi i šalje granu u lokalni „server“ u
+kontejneru, a ne na GitHub.
+
+**Snimak demonstracije.** Tok demonstracije prikazan je na snimku
+[`snimak/demonstracija.mp4`](snimak/demonstracija.mp4) (5:14, bez zvuka). Snimak je napravljen u opisanom Docker
+kontejneru, sa alatom Claude Code 2.1.353 i modelom Claude Opus 5.5. Prikazani su pregled prijavljenih hook-ova,
+blokiranje komandi `rm -rf` i `git push --force`, potvrda pre izmene foldera `.claude/` i rad hook-a za
+formatiranje i linter.
 
 ### 4. Vraćanje na početno stanje
 
@@ -507,7 +520,8 @@ kog alata i koji je bio udeo autorke.
 | skripte hook-ova i podešavanja | isto | zadavanje zahteva, pregled i prihvatanje koda; proširenje hook-a na svaki rekurzivni `rm` sa testovima |
 | automatski testovi | isto | pregled i pokretanje |
 | uvođenje alata ruff | isto | odluka da hook prijavi nedostatak alata umesto da ga preskoči |
-| beleške, scenario demonstracije, README | isto | odluke o sadržaju, ispravke stila i definicija |
+| beleške, prezentacija, scenario demonstracije, README | isto | odluke o sadržaju, ispravke stila i definicija |
+| spajanje snimka demonstracije | Claude Code, dodatak za VS Code (program ffmpeg) | izvođenje i snimanje demonstracije, izbor mesta reza |
 | probe uživo | Claude Code u terminalu i u VS Code-u, verzije 2.1.346 i 2.1.348 | izvođenje svih proba i beleženje ishoda |
 
 ## Bezbednost
@@ -516,7 +530,7 @@ kog alata i koji je bio udeo autorke.
   `.env` i lokalna podešavanja alata.
 - Hook izvršava komande sa svim pravima korisnika [2]. Hook-ove iz tuđeg projekta zato treba pročitati pre
   nego što se folderu ukaže poverenje, jer se od tog trenutka izvršavaju automatski.
-- Probe i demonstracija sa opasnim komandama izvode se isključivo u Docker kontejneru (`ii-5/demo-kontejner/`),
+- Probe i demonstracija sa opasnim komandama izvode se isključivo u Docker kontejneru (`demo-kontejner/`),
   koji nema pristup fajlovima na računaru, nad folderom napravljenim samo za tu namenu. Udaljeni repozitorijum
   u kontejneru je lokalni folder, pa ni propust hook-a ne može da ošteti projekat ni da promeni stanje na
   GitHub-u. Opasne komande demonstriraju se u ručnom režimu
@@ -531,9 +545,17 @@ Za ovu temu najbitnija su dva foldera. Folder `.claude/` sadrži fajl `settings.
 prijavljeni, i folder `hooks/` sa skriptama sva tri hook-a. Folder `tests/` sadrži automatske testove
 hook-ova, po jedan fajl za svaki hook, uz testove servisa preuzete iz teme II-1.
 
-Pored njih, fajl `ruff.toml` sadrži pravila za ruff, a folder `ii-5/` beleške, prezentaciju, scenario
-demonstracije i kontejner za demonstraciju (`ii-5/demo-kontejner/`) za ovu temu. Ostatak repozitorijuma, odnosno servis, demonstraciju teme II-1 i prateći materijal, opisao je autor teme
-II-1 u svom README-u [7].
+Pored njih, fajl `ruff.toml` sadrži pravila za ruff, a ostali folderi sadrže:
+
+| Folder | Sadržaj |
+| --- | --- |
+| `app/` | REST servis iz teme II-1, nad kojim hook-ovi rade; kod nije menjan |
+| `prezentacija/` | prezentacija (`hooks-prezentacija.pptx`) i njena PDF kopija |
+| `prezentacija/izvor/` | skripta koja pravi prezentaciju, tekst beleški za govornika i slika iz dokumentacije |
+| `demo-kontejner/` | Docker kontejner za izolovanu demonstraciju |
+| `snimak/` | rezervni snimak demonstracije (`demonstracija.mp4`) |
+
+Ostali materijal teme II-1 nalazi se na grani `main` i opisan je u README-u te teme [7].
 
 ## Literatura
 

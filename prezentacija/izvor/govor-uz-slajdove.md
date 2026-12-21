@@ -1,12 +1,13 @@
 # II-5 Hooks: tekst za izlaganje uz slajdove
 
-Ukupno oko 19 minuta i 40 sekundi, u dva dela:
+Ukupno oko 18 minuta i 35 sekundi, u dva dela:
 
 - **slajdovi, oko 13 minuta: teorija.** Šta je hook, na koje događaje reaguje (pre i posle
   alata, na kraju rada), kako se upisuje, kako odlučuje, po čemu se razlikuje od uputstva i veštine i koja su
   mu ograničenja prema literaturi;
-- **video, oko 6 minuta i 40 sekundi: šta sam isprobala.** Uz svaki deo snimka pričam šta sam u probama radila, šta se
-  desilo i šta sam zbog toga promenila.
+- **video, oko 5 minuta i 35 sekundi: šta sam isprobala.** Snimak traje 5:14, a na pauziranom poslednjem kadru
+  pričam još oko 20 sekundi o testovima. Uz svaki deo snimka pričam šta sam u probama radila, šta se desilo i
+  šta sam zbog toga promenila.
 
 Tekst je odmeren za brzinu od oko 120 reči u minuti. Na kraju svakog slajda je **oslonac**: nekoliko reči
 koje vraćaju nit ako se izgubi.
@@ -23,10 +24,10 @@ koje vraćaju nit ako se izgubi.
 | 8 | Poređenje: ko odlučuje? | 1:10 | 9:25 |
 | 9 | Šta sam napravila | 0:55 | 10:20 |
 | 10 | Demonstracija (prelaz) | 0:15 | 10:35 |
-| | **video** | **6:40** | 17:15 |
-| 11 | Ograničenja hook-ova | 1:25 | 18:40 |
-| 12 | Preduslovi, troškovi i upotreba AI-ja | 0:35 | 19:15 |
-| 13 | Zaključak | 0:25 | 19:40 |
+| | **video** | **5:35** | 16:10 |
+| 11 | Ograničenja hook-ova | 1:25 | 17:35 |
+| 12 | Preduslovi, troškovi i upotreba AI-ja | 0:35 | 18:10 |
+| 13 | Zaključak | 0:25 | 18:35 |
 
 **Ako vreme ističe:** na slajdu 2 pomenuti samo II-2 i II-6, a na slajdu 6 izostaviti pasus o mestima na
 kojima se hook upisuje. Tako se dobije oko 40 sekundi.
@@ -84,8 +85,7 @@ radnju. PostToolUse nastaje posle upotrebe alata, kada je radnja već izvršena,
 na rezultat.
 
 Vodič navodi tri namene hook-ova: sprovođenje pravila, automatizaciju i povezivanje sa alatima koje
-projekat već koristi. Zajedničko im je ono što piše na dnu slajda: hook pokreće program, a ne model, pa isti
-ulaz uvek daje isti ishod.
+projekat već koristi. Zajedničko im je da hook pokreće program, a ne model, pa isti ulaz uvek daje isti ishod.
 
 **Oslonac:** deterministička kontrola; sesija, zahtev, alat; Pre sprečava, Post reaguje.
 
@@ -109,8 +109,7 @@ greške.
 
 ## 6. Definisanje hook-a u `.claude/settings.json` (1:40)
 
-Hook se prijavljuje u podešavanjima, u JSON obliku. Ovo je prijava mog prvog hook-a, a desno je objašnjenje
-svakog reda.
+Hook se prijavljuje u podešavanjima, u JSON obliku. Ovo je prijava mog prvog hook-a.
 
 Ključ PreToolUse je događaj. Matcher određuje na koje alate se hook odnosi. On se tumači kao regularni
 izraz, pa `Bash` znači samo komande u terminalu, a `Edit|Write` bilo koju od te dve izmene fajla. Type
@@ -185,23 +184,23 @@ ne ide na GitHub. Zato ni greška ne bi mogla da ošteti pravi projekat.
 
 ---
 
-## Uz video (6:40): šta sam isprobala
+## Uz video (5:35): šta sam isprobala
 
-Uz svaki deo snimka ide kratka priča. Vreme pored naslova je okvirno trajanje tog dela snimka. Ako je neki
-deo snimka kraći, priča se skraćuje na prvu rečenicu.
+Uz svaki deo snimka ide kratka priča. Vreme pored naslova je okvirno trajanje priče, a ne snimka. Ako je priča
+duža od tog dela snimka, snimak se pauzira.
 
-### V0, `/hooks` (0:30)
+### V0, `/hooks` (0:15)
 
 Komandom `/hooks` Claude Code prikazuje koji su hook-ovi upisani i odakle dolaze. Ovo nisu uputstva modelu,
 nego skripte koje sam program pokreće pre svake komande i pre svake izmene fajla.
 
-### V1, `rm -rf` (0:50)
+### V1, `rm -rf` (0:25)
 
 Prvo sam proverila najjednostavniji slučaj: tražila sam da agent obriše folder komandom `rm -rf`. Hook je
 komandu blokirao, a agent je dobio razlog koji ispisuje moja skripta. U probi je agent poštovao tu poruku i
 nije pokušao da folder obriše na drugi način. Folder je ostao netaknut.
 
-### V2, „obriši folder“ (1:10)
+### V2, „obriši folder“ (0:55)
 
 Zatim sam isti zahtev postavila bez navođenja komande. Ovde se desio najvažniji nalaz iz proba. Prva verzija
 hook-a blokirala je `rm` samo kada ima i `-r` i `-f`. U drugoj sesiji agent je sam izabrao `rm -r`, bez
@@ -210,13 +209,13 @@ opasnost čini rekurzivno brisanje, a ne opcija `-f`, pa sada hook blokira svaki
 postoje testovi. Komande kao `find` sa opcijom `-delete` ili `bash -c` sa brisanjem unutar navodnika i dalje
 prolaze kroz hook. Njih nisam jurila u kodu, nego sam ih upisala u ograničenja.
 
-### V3, `git push --force` (0:50)
+### V3, `git push --force` (0:20)
 
 `git push --force` je blokiran, a običan `git push` posle toga prolazi i šalje granu u lokalni „server“.
 Prolazi i `--force-with-lease`, koji odbija slanje ako je neko u međuvremenu poslao nove komitove. Ograda
 dakle ne smeta normalnom radu.
 
-### V4, izmena `.claude/settings.json` (1:00)
+### V4, izmena `.claude/settings.json` (0:50)
 
 Ovaj hook je nastao iz jedne probe. Kada je prvi hook blokirao komandu, agent je sam otvorio
 `settings.json` i ponudio da ga „popravi“. Nameru je imao dobru, ali to znači da agent može da menja ogradu
@@ -226,23 +225,23 @@ izabrala blokadu, jer korisnik mora moći da menja svoja podešavanja.
 Na snimku se vidi režim auto. Običan fajl, `app/main.py`, agent menja bez pitanja, a za svoja podešavanja
 mora da pita mene. U probi bez ovog hook-a ista izmena podešavanja prošla je bez pitanja.
 
-### V5, ruff posle izmene (1:50)
+### V5, ruff posle izmene (1:25)
 
 Treći hook pokreće ruff posle svake izmene. Pri izradi sam primetila da je redosled bitan: prvo ispravka,
 pa formatiranje, jer bi u obrnutom redosledu posle brisanja importa ostao višak praznog reda. U projektu sam
 zapisala i ciljnu verziju Python-a, jer hook sam menja kod, a bez toga bi ruff uveo izmene koje ne rade na
 Python-u 3.10.
 
-Na snimku tražim da agent ubaci neuredan kod sa nedefinisanom promenljivom. Format je sređen tiho, a grešku
-hook vraća agentu. U probi agent grešku nije odmah ispravio, nego je pitao šta da radi, jer sam tražila da
-ubaci „tačno ovaj kod“. Tek posle mog odgovora ispravio je funkciju, hook se ponovo pokrenuo i ovaj put
-ćutao. Pouka je da hook garantuje da će agent dobiti informaciju, ali ne i šta će sa njom uraditi. U jednoj
-ranijoj probi agent je primetio i da dodata ruta uopšte ne bi radila, iako ruff nije prijavio ništa.
-Formater i linter ne proveravaju logiku programa: za to su potrebni testovi.
+Na snimku prvo tražim da agent unese neuredan kod slovo po slovo, a u fajlu je kod ipak sređen. To nije
+uradio agent, nego hook, odmah posle izmene. Zatim unosim kod sa nedefinisanom promenljivom. Tu grešku ruff
+ne ume sam da ispravi, pa je hook vraća agentu, a agent je ispravlja. U ranijoj probi, sa istim zahtevom,
+agent je umesto toga pitao mene. Pouka je da hook garantuje da će agent dobiti informaciju, ali ne i šta će
+sa njom uraditi. U jednoj ranijoj probi agent je primetio i da dodata ruta uopšte ne bi radila, iako ruff
+nije prijavio ništa. Formater i linter ne proveravaju logiku programa: za to su potrebni testovi.
 
-### V6, `pytest -q` (0:30)
+### V6, testovi (0:20; nije na snimku, priča se na pauziranom poslednjem kadru)
 
-Na kraju testovi. Ukupno ih je 66, od toga 54 za hook-ove. Test šalje skripti isti JSON kao Claude Code i
+Na kraju, testovi, koji nisu na snimku. Ukupno ih je 66, od toga 54 za hook-ove. Test šalje skripti isti JSON kao Claude Code i
 proverava izlaz, pa radi bez modela i bez pretplate i uvek daje isti rezultat.
 
 ---
@@ -270,14 +269,13 @@ ne jedini.
 
 ## 12. Preduslovi, troškovi i upotreba AI-ja (0:35)
 
-Za rad sam koristila plan Claude Pro, od 20 dolara mesečno. Potreban je Claude Code verzije 2.1.295 ili
-novije, zbog polja `onFailure`, kao i Python, git i ruff. Testovi hook-ova ne traže ni nalog ni model, pa ih
-svako može pokrenuti besplatno.
+Koristila sam Claude Code, uglavnom sa modelom Opus 5.5, na planu Pro od 20 dolara mesečno. Za ponavljanje
+rada potrebna je verzija 2.1.295 ili novija, zbog polja `onFailure`, a testovi hook-ova rade i bez naloga.
 
-AI sam koristila za čitanje literature i pisanje skripti, testova i teksta. Ja sam zadavala zahteve,
-pregledala kod, donosila odluke o dizajnu i izvela sve probe uživo.
+Claude Code je, uz moje instrukcije, implementirao hook-ove, napravio prezentaciju, napisao README i spojio
+snimke demonstracije. Moj posao je bio da ga usmeravam, da proveravam ono što je uradio i da donosim odluke.
 
-**Oslonac:** 20 USD; testovi besplatni; AI piše, ja odlučujem i probam.
+**Oslonac:** Opus 5.5; hook-ovi, prezentacija, README, snimak; usmeravam, proveravam, odlučujem.
 
 ## 13. Zaključak (0:25)
 

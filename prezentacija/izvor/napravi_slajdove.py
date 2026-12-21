@@ -1,8 +1,8 @@
 """Pravi prezentaciju za temu II-5 (hooks) kao .pptx fajl.
 
-Pokretanje (potrebna je biblioteka python-pptx, van projektovog .venv-a):
-    python napravi_slajdove.py
-Rezultat: hooks-prezentacija.pptx u istom folderu.
+Pokretanje iz korena projekta (potrebna je biblioteka python-pptx, van projektovog .venv-a):
+    python prezentacija/izvor/napravi_slajdove.py
+Rezultat: prezentacija/hooks-prezentacija.pptx, u folderu iznad ove skripte.
 Beleške za govornika čitaju se iz govor-uz-slajdove.md, pa se tekst menja samo tamo.
 """
 
@@ -17,7 +17,7 @@ from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
 FOLDER = Path(__file__).resolve().parent
-IZLAZ = FOLDER / "hooks-prezentacija.pptx"
+IZLAZ = FOLDER.parent / "hooks-prezentacija.pptx"
 SLIKA_TOKA = FOLDER / "slike" / "hook-resolution.png"
 GOVOR = FOLDER / "govor-uz-slajdove.md"  # izvor beleški za govornika
 UKUPNO_SLAJDOVA = 13
@@ -65,6 +65,20 @@ def r(sadrzaj, velicina=16, boja=TEKST, font=TEKST_FONT, podebljano=False):
     return (sadrzaj, velicina, boja, font, podebljano)
 
 
+class Teza(list):
+    """Pasus sa tačkicom ispred; sadrži jedan ili više run-ova."""
+
+
+def dodaj_tackicu(p, velicina):
+    """Pravi tačkicu (nabrajanje iz PowerPoint-a), sa uvučenim drugim redom."""
+    uvlaka = Pt(velicina)
+    svojstva = p._p.get_or_add_pPr()
+    svojstva.set("marL", str(uvlaka))
+    svojstva.set("indent", str(-uvlaka))
+    svojstva.append(svojstva.makeelement(qn("a:buFont"), {"typeface": "Arial"}))
+    svojstva.append(svojstva.makeelement(qn("a:buChar"), {"char": "•"}))
+
+
 def popuni(tf, redovi, *, poravnanje=PP_ALIGN.LEFT, prored=None, razmak=0.35):
     """Upisuje pasuse u okvir. Pasus je jedan run (tuple) ili lista run-ova."""
     for i, red in enumerate(redovi):
@@ -76,6 +90,8 @@ def popuni(tf, redovi, *, poravnanje=PP_ALIGN.LEFT, prored=None, razmak=0.35):
             p.space_after = Pt(0)
         else:
             p.space_after = Pt(delovi[0][1] * razmak)
+        if isinstance(red, Teza):
+            dodaj_tackicu(p, delovi[0][1])
         for sadrzaj, velicina, boja, font, podebljano in delovi:
             run = p.add_run()
             run.text = sadrzaj
@@ -210,10 +226,6 @@ def svetli_slajd(prez, broj, naslov):
     return s
 
 
-def izvor(slajd, sadrzaj, y=6.95):
-    tekst(slajd, 0.7, y, 10.5, 0.3, [r(sadrzaj, 11, TEKST_2)], ime="Izvor")
-
-
 def _cist_tekst(linija):
     """Uklanja markdown oznake (`kod`, **podebljano**) iz teksta za beleške."""
     return linija.replace("`", "").replace("**", "")
@@ -277,7 +289,7 @@ def ucitaj_beleske(putanja=None):
                     redovi_videa += ["", red.removeprefix("### ") + ":", ""]
                 else:
                     redovi_videa.append(red)
-            pasusi += ["UZ VIDEO (6:40)", *_pasusi(redovi_videa)]
+            pasusi += ["UZ VIDEO (5:35)", *_pasusi(redovi_videa)]
         beleske_po_slajdu[broj] = "\n\n".join(pasusi)
     return beleske_po_slajdu
 
@@ -341,7 +353,6 @@ def slajd_1_naslov(prez):
         0.9,
         [
             r("Sanja Simić, 2373", 18, BELA, podebljano=True),
-            r("Odbrana: 23.12.2026.", 14, SIVA),
         ],
         ime="Autorka",
     )
@@ -553,10 +564,6 @@ def slajd_3_problem(prez):
         ],
         anchor=MSO_ANCHOR.MIDDLE,
     )
-    izvor(
-        s,
-        "Izvor: code.claude.com/docs/en/memory (CLAUDE.md je kontekst, a ne podešavanje)",
-    )
 
 
 def slajd_4_resenje(prez):
@@ -579,7 +586,7 @@ def slajd_4_resenje(prez):
     )
 
     # Tok: zahtev -> PreToolUse -> alat -> PostToolUse -> kraj odgovora.
-    y = 2.65
+    y = 2.9
     koraci = [
         ("Zahtev", None, 1.45),
         ("PreToolUse", CILIBAR_T, 2.0),
@@ -626,49 +633,34 @@ def slajd_4_resenje(prez):
     # Tri namene iz vodiča.
     namene = [
         ("Sprovođenje pravila", "blokiraj_opasne.py", "pitaj_za_claude_folder.py"),
-        ("Automatizacija", "formatiraj_i_lintuj.py", "posle svake izmene"),
-        ("Povezivanje sa alatima", "poziv alata ruff", "sopstvena logika u Python-u"),
+        ("Automatizacija", "formatiraj_i_lintuj.py", "Posle svake izmene"),
+        ("Povezivanje sa alatima", "Poziv alata ruff", "Sopstvena logika u Python-u"),
     ]
     w, gap = 3.8, 0.25
-    for i, (naziv, a, b) in enumerate(namene):
+    for i, (naziv, *stavke) in enumerate(namene):
         x = 0.7 + i * (w + gap)
-        kartica(s, x, 3.95, w, 1.45, ime=naziv)
+        kartica(s, x, 4.5, w, 1.55, ime=naziv)
         tekst(
             s,
             x + 0.3,
-            4.15,
+            4.72,
             w - 0.6,
-            1.45,
+            1.3,
             [
                 r(naziv, 18, TEKST, NASLOVNI_FONT, True),
-                r(
-                    a,
-                    14,
-                    CILIBAR_T,
-                    KOD_FONT if a.endswith(".py") else TEKST_FONT,
-                    True,
-                ),
-                r(b, 14, TEKST_2, KOD_FONT if b.endswith(".py") else TEKST_FONT),
+                *[
+                    Teza(
+                        [
+                            r(stavka, 14, CILIBAR_T, KOD_FONT, True)
+                            if stavka.endswith(".py")
+                            else r(stavka, 15, TEKST)
+                        ]
+                    )
+                    for stavka in stavke
+                ],
             ],
             razmak=0.3,
         )
-
-    tekst(
-        s,
-        0.7,
-        5.7,
-        11.9,
-        0.5,
-        [
-            r(
-                "Hook pokreće program, a ne model: isti ulaz uvek daje isti ishod.",
-                18,
-                TEKST,
-                podebljano=True,
-            )
-        ],
-    )
-    izvor(s, "Izvor: code.claude.com/docs/en/hooks-guide")
 
 
 def slajd_5_kraj_rada(prez):
@@ -697,21 +689,22 @@ def slajd_5_kraj_rada(prez):
             "Može da zadrži agenta",
             [
                 [
-                    r("decision: block", 14, TEKST, KOD_FONT, True),
+                    r("Odluka ", 17),
+                    r("decision: block", 16, TEKST, KOD_FONT, True),
                     r(
                         " sa razlogom, ili izlazni kod 2: agent dobija razlog "
                         "i nastavlja rad",
-                        15,
+                        17,
                     ),
                 ],
                 [
-                    r("služi za: ", 15, TEKST, podebljano=True),
-                    r("proveru da je posao zaista gotov (testovi, linter)", 15),
+                    r("Služi za: ", 17, TEKST, podebljano=True),
+                    r("proveru da je posao zaista gotov (testovi, linter)", 17),
                 ],
                 [
-                    r("pažnja: ", 15, CRVENA_T, podebljano=True),
-                    r("stop_hook_active", 14, TEKST, KOD_FONT, True),
-                    r(" pokazuje da agent već nastavlja zbog hook-a", 15),
+                    r("Pažnja: ", 17, CRVENA_T, podebljano=True),
+                    r("stop_hook_active", 16, TEKST, KOD_FONT, True),
+                    r(" pokazuje da agent već nastavlja zbog hook-a", 17),
                 ],
             ],
             CILIBAR_T,
@@ -723,24 +716,24 @@ def slajd_5_kraj_rada(prez):
             "Ne može ništa da spreči",
             [
                 [
-                    r("nema odluke; razlog završetka je u polju ", 15),
-                    r("reason", 14, TEKST, KOD_FONT, True),
-                    r(" (npr. ", 15),
-                    r("clear", 14, TEKST, KOD_FONT, True),
-                    r(", ", 15),
-                    r("logout", 14, TEKST, KOD_FONT, True),
-                    r(")", 15),
+                    r("Nema odluke; razlog završetka je u polju ", 17),
+                    r("reason", 16, TEKST, KOD_FONT, True),
+                    r(" (npr. ", 17),
+                    r("clear", 16, TEKST, KOD_FONT, True),
+                    r(", ", 17),
+                    r("logout", 16, TEKST, KOD_FONT, True),
+                    r(")", 17),
                 ],
                 [
-                    r("služi za: ", 15, TEKST, podebljano=True),
-                    r("čišćenje, beleženje, čuvanje stanja", 15),
+                    r("Služi za: ", 17, TEKST, podebljano=True),
+                    r("čišćenje, beleženje, čuvanje stanja", 17),
                 ],
             ],
             TEKST_2,
             KARTICA,
         ),
     ]
-    w, gap, y, h = 5.8, 0.3, 2.05, 3.35
+    w, gap, y, h = 5.8, 0.3, 2.2, 4.2
     for i, (dog, kada, ishod, stavke, boja, ispuna) in enumerate(dogadjaji):
         x = 0.7 + i * (w + gap)
         kartica(s, x, y, w, h, ispuna=ispuna, ime=dog)
@@ -762,59 +755,35 @@ def slajd_5_kraj_rada(prez):
             y + 0.95,
             w - 0.6,
             h - 1.1,
-            [r(ishod, 24, boja, NASLOVNI_FONT, True), *stavke],
+            [r(ishod, 24, boja, NASLOVNI_FONT, True), *map(Teza, stavke)],
             razmak=0.45,
         )
-
-    kartica(s, 0.7, 5.65, 11.9, 0.95, ispuna=TAMNA, zaobljenje=0.15, ime="Nadogradnja")
-    tekst(
-        s,
-        1.05,
-        5.65,
-        11.2,
-        0.95,
-        [
-            [
-                r("Moguća nadogradnja: ", 17, CILIBAR, podebljano=True),
-                r(
-                    "Stop hook koji ne pušta agenta da završi dok ruff javlja greške "
-                    "(nije realizovano).",
-                    17,
-                    BELA,
-                ),
-            ]
-        ],
-        anchor=MSO_ANCHOR.MIDDLE,
-    )
-    izvor(s, "Izvor: code.claude.com/docs/en/hooks (odeljci „Stop“ i „SessionEnd“)")
 
 
 def slajd_6_definicija(prez):
     s = svetli_slajd(prez, 6, "Definisanje hook-a u .claude/settings.json")
 
     kod = [
-        ('"PreToolUse": [', "događaj: pre upotrebe alata"),
-        ("  {", ""),
-        ('    "matcher": "Bash",', "samo alat Bash"),
-        ('    "hooks": [', ""),
-        ("      {", ""),
-        ('        "type": "command",', "vrsta: shell komanda"),
+        '"PreToolUse": [',
+        "  {",
+        '    "matcher": "Bash",',
+        '    "hooks": [',
+        "      {",
+        '        "type": "command",',
         (
-            (
-                '        "command": "python3 \\"$CLAUDE_PROJECT_DIR\\"'
-                '/.claude/hooks/blokiraj_opasne.py",'
-            ),
-            "šta se pokreće",
+            '        "command": "python3 \\"$CLAUDE_PROJECT_DIR\\"'
+            '/.claude/hooks/blokiraj_opasne.py",'
         ),
-        ('        "timeout": 10,', "najviše 10 sekundi"),
-        ('        "onFailure": "block"', "ako hook padne: blokiraj"),
-        ("      }", ""),
-        ("    ]", ""),
-        ("  }", ""),
-        ("]", ""),
+        '        "timeout": 10,',
+        '        "onFailure": "block"',
+        "      }",
+        "    ]",
+        "  }",
+        "]",
     ]
-    x, y, w = 0.7, 1.45, 9.15
-    prored = 17
+    w, y = 9.9, 1.45
+    x = (13.333 - w) / 2  # kod je centriran, a red sa tipovima poravnat sa njim
+    prored = 18.5
     visina = len(kod) * prored / 72 + 0.5
     kartica(s, x, y, w, visina, ispuna=TERMINAL, zaobljenje=0.04, ime="Kod")
     tekst(
@@ -823,30 +792,16 @@ def slajd_6_definicija(prez):
         y + 0.25,
         w - 0.5,
         visina - 0.4,
-        [r(linija_koda, 12, BELA, KOD_FONT) for linija_koda, _ in kod],
+        [r(linija_koda, 13, BELA, KOD_FONT) for linija_koda in kod],
         prored=prored,
         ime="Kod tekst",
     )
-    tekst(
-        s,
-        x + w + 0.25,
-        y + 0.25,
-        12.63 - (x + w + 0.25),
-        visina - 0.4,
-        [
-            r(f"← {opis}" if opis else " ", 12, CILIBAR_T, TEKST_FONT, True)
-            for _, opis in kod
-        ],
-        prored=prored,
-        ime="Objasnjenja",
-    )
-
     # Tipovi hook-ova.
     yt = y + visina + 0.35
     tekst(
-        s, 0.7, yt + 0.06, 2.2, 0.4, [r("Tipovi hook-ova:", 16, TEKST, podebljano=True)]
+        s, x, yt + 0.06, 2.2, 0.4, [r("Tipovi hook-ova:", 16, TEKST, podebljano=True)]
     )
-    xt = 2.65
+    xt = x + 1.95
     for tip in ("command", "http", "mcp_tool", "prompt", "agent"):
         glavni = tip == "command"
         xt += (
@@ -862,9 +817,9 @@ def slajd_6_definicija(prez):
         )
     tekst(
         s,
-        0.7,
+        x,
         yt + 0.6,
-        11.9,
+        w,
         0.7,
         [
             [
@@ -881,7 +836,6 @@ def slajd_6_definicija(prez):
             ]
         ],
     )
-    izvor(s, "Izvor: code.claude.com/docs/en/hooks (odeljak „Hook handler fields“)")
 
 
 def slajd_7_tok(prez):
@@ -890,25 +844,10 @@ def slajd_7_tok(prez):
     # Samo slika iz dokumentacije; tok sopstvenog hook-a prikazuje se u video demonstraciji.
     sirina = 11.9
     visina = sirina * 810 / 2790
-    y = 2.2  # slika sa potpisom centrirana po visini prostora ispod naslova
+    y = 2.35  # slika centrirana po visini prostora ispod naslova
     s.shapes.add_picture(
         str(SLIKA_TOKA), Inches(0.7), Inches(y), Inches(sirina), Inches(visina)
     ).name = "How a hook resolves"
-    tekst(
-        s,
-        0.7,
-        y + visina + 0.05,
-        11.9,
-        0.3,
-        [
-            r(
-                "Slika: code.claude.com/docs/en/hooks, odeljak „How a hook resolves“",
-                11,
-                TEKST_2,
-            )
-        ],
-        poravnanje=PP_ALIGN.RIGHT,
-    )
 
 
 def slajd_8_poredjenje(prez):
@@ -995,11 +934,6 @@ def slajd_8_poredjenje(prez):
             )
         ],
     )
-    izvor(
-        s,
-        "Izvori: code.claude.com/docs/en/memory, code.claude.com/docs/en/hooks; "
-        "opis teme II-3 (veštine)",
-    )
 
 
 def slajd_9_napravljeno(prez):
@@ -1010,7 +944,10 @@ def slajd_9_napravljeno(prez):
             "PreToolUse · Bash",
             "blokiraj_opasne.py",
             "Blokira",
-            "rekurzivni rm i git push --force; izlazni kod 2 i razlog za agenta",
+            [
+                "Zaustavlja rekurzivni rm i git push --force",
+                "Vraća izlazni kod 2 i razlog za agenta",
+            ],
             CRVENA_T,
             CRVENA_SV,
         ),
@@ -1018,7 +955,10 @@ def slajd_9_napravljeno(prez):
             "PreToolUse · Edit|Write",
             "pitaj_za_claude_folder.py",
             "Pita",
-            "pre izmene foldera .claude/ vraća JSON odluku ask, pa odlučuje korisnik",
+            [
+                "Reaguje pre izmene foldera .claude/",
+                "Vraća JSON odluku ask, pa odlučuje korisnik",
+            ],
             CILIBAR_T,
             CILIBAR_SV,
         ),
@@ -1026,14 +966,17 @@ def slajd_9_napravljeno(prez):
             "PostToolUse · Edit|Write",
             "formatiraj_i_lintuj.py",
             "Sredi i javi",
-            "ruff check --fix, pa ruff format; preostale greške agentu, izlazni kod 2",
+            [
+                "Pokreće ruff check --fix, pa ruff format",
+                "Preostale greške vraća agentu, uz izlazni kod 2",
+            ],
             ZELENA_T,
             ZELENA_SV,
         ),
     ]
     w, gap = 3.8, 0.25
-    y, h = 1.5, 3.0
-    for i, (dog, fajl, ishod, opis, boja, ispuna) in enumerate(hookovi):
+    y, h = 1.9, 3.9
+    for i, (dog, fajl, ishod, stavke, boja, ispuna) in enumerate(hookovi):
         x = 0.7 + i * (w + gap)
         kartica(s, x, y, w, h, ispuna=ispuna, ime=fajl)
         oznaka_dogadjaja(
@@ -1042,47 +985,16 @@ def slajd_9_napravljeno(prez):
         tekst(
             s,
             x + 0.3,
-            y + 0.95,
+            y + 1.05,
             w - 0.6,
-            h - 1.1,
+            h - 1.2,
             [
-                r(ishod, 28, boja, NASLOVNI_FONT, True),
+                r(ishod, 32, boja, NASLOVNI_FONT, True),
                 r(fajl, 14, TEKST, KOD_FONT, True),
-                r(opis, 15, TEKST),
+                *[Teza([r(stavka, 18, TEKST)]) for stavka in stavke],
             ],
-            razmak=0.35,
+            razmak=0.5,
         )
-
-    # Testovi.
-    y2 = 4.9
-    kartica(s, 0.7, y2, 11.9, 1.35, ispuna=TAMNA, zaobljenje=0.12, ime="Testovi")
-    tekst(
-        s,
-        1.05,
-        y2,
-        2.0,
-        1.35,
-        [r("66", 54, CILIBAR, NASLOVNI_FONT, True)],
-        anchor=MSO_ANCHOR.MIDDLE,
-    )
-    tekst(
-        s,
-        2.75,
-        y2,
-        9.6,
-        1.35,
-        [
-            r("automatskih testova, od toga 54 za hook-ove", 20, BELA, podebljano=True),
-            r(
-                "test šalje skripti isti JSON kao Claude Code: nisu potrebni ni model ni pretplata; "
-                "sva tri hook-a imaju onFailure: block",
-                14,
-                SIVA,
-            ),
-        ],
-        anchor=MSO_ANCHOR.MIDDLE,
-        razmak=0.25,
-    )
 
 
 def slajd_10_demonstracija(prez):
@@ -1120,13 +1032,11 @@ def slajd_11_ogranicenja(prez):
                 "Matcher Edit|Write se ne pokreće za Bash, pa se zaštićeni fajl može "
                 "izmeniti shell komandom."
             ),
-            "hooks-guide",
         ),
         (
             "2",
             "PostToolUse ne poništava",
             "Alat je već izvršen: hook može samo da sredi kod i javi grešku, ne i da spreči izmenu.",
-            "hooks-guide",
         ),
         (
             "3",
@@ -1135,7 +1045,6 @@ def slajd_11_ogranicenja(prez):
                 "Kod većine događaja radnja se izvršava i kada hook padne ili mu istekne "
                 'vreme; zato onFailure: "block".'
             ),
-            "hooks",
         ),
         (
             "4",
@@ -1144,11 +1053,10 @@ def slajd_11_ogranicenja(prez):
                 "Filter if radi samo približno; zabrane sprovodi sistem dozvola, a upis "
                 "ograničava sandbox (tema II-2)."
             ),
-            "hooks, hooks-guide",
         ),
     ]
     w, h = 5.8, 2.35
-    for i, (broj, naslov, opis, izv) in enumerate(tacke):
+    for i, (broj, naslov, opis) in enumerate(tacke):
         x = 0.7 + (i % 2) * (w + 0.3)
         y = 1.5 + (i // 2) * (h + 0.3)
         kartica(s, x, y, w, h, ime=naslov)
@@ -1177,100 +1085,69 @@ def slajd_11_ogranicenja(prez):
             [r(naslov, 19, TEKST, NASLOVNI_FONT, True)],
             anchor=MSO_ANCHOR.MIDDLE,
         )
-        tekst(s, x + 0.3, y + 1.1, w - 0.6, 0.9, [r(opis, 15, TEKST)])
-        tekst(
-            s,
-            x + 0.3,
-            y + h - 0.4,
-            w - 0.6,
-            0.3,
-            [r(f"Izvor: {izv}", 11, TEKST_2)],
-        )
+        tekst(s, x + 0.3, y + 1.1, w - 0.6, 1.1, [r(opis, 17, TEKST)])
 
 
 def slajd_12_troskovi(prez):
     s = svetli_slajd(prez, 12, "Preduslovi, troškovi i upotreba AI-ja")
 
-    # Levo: preduslovi i troškovi.
-    x, y, w, h = 0.7, 1.5, 5.8, 4.3
-    kartica(s, x, y, w, h, ime="Preduslovi")
+    # Gore: alat, model i plan u jednom redu.
+    kartica(s, 0.7, 1.5, 11.9, 0.9, zaobljenje=0.15, ime="Alat")
     tekst(
         s,
-        x + 0.35,
-        y + 0.3,
-        w - 0.7,
-        0.4,
-        [
-            r(
-                "Preduslovi i troškovi (provereno 18.12.2026.)",
-                16,
-                TEKST_2,
-                podebljano=True,
-            )
-        ],
-    )
-    tekst(
-        s,
-        x + 0.35,
-        y + 0.8,
-        w - 0.7,
-        1.3,
+        1.05,
+        1.5,
+        11.2,
+        0.9,
         [
             [
-                r("20 USD", 44, CILIBAR_T, NASLOVNI_FONT, True),
-                r("  mesečno", 18, TEKST_2),
-            ],
-            r("plan Claude Pro, korišćen u ovom radu", 15, TEKST),
+                r("Claude Code 2.1.353", 18, TEKST, podebljano=True),
+                r("  ·  uglavnom model ", 18, TEKST_2),
+                r("Claude Opus 5.5", 18, TEKST, podebljano=True),
+                r("  ·  plan Pro, 20 USD mesečno", 18, TEKST_2),
+            ]
         ],
-        razmak=0.1,
-    )
-    tekst(
-        s,
-        x + 0.35,
-        y + 2.35,
-        w - 0.7,
-        2.6,
-        [
-            r("Claude Code 2.1.295 ili noviji (zbog onFailure)", 15, TEKST),
-            r("Python 3.10+, git, ruff; probano na Linux-u", 15, TEKST),
-            r("testovi hook-ova: 0 USD, bez naloga i modela", 15, TEKST),
-            r("besplatna varijanta preko Ollama-e: nije isprobana", 15, TEKST),
-        ],
-        razmak=0.6,
+        anchor=MSO_ANCHOR.MIDDLE,
     )
 
-    # Desno: upotreba AI-ja.
-    x2 = 6.8
-    kartica(s, x2, y, w, h, ispuna=TAMNA, ime="Upotreba AI-ja")
-    tekst(
-        s,
-        x2 + 0.35,
-        y + 0.3,
-        w - 0.7,
-        0.4,
-        [r("Upotreba AI-ja", 16, SIVA, podebljano=True)],
-    )
-    tekst(
-        s,
-        x2 + 0.35,
-        y + 0.8,
-        w - 0.7,
-        4.1,
-        [
-            r(
-                "Claude Code (VS Code, model Claude Opus 5.5)",
-                16,
-                CILIBAR,
-                podebljano=True,
-            ),
-            r("literatura, skripte hook-ova, testovi, README, scenario", 15, BELA),
-            r("Moj udeo", 16, CILIBAR, podebljano=True),
-            r("zahtevi i pregled koda; proširenje hook-a na rm -r", 15, BELA),
-            r("sve probe uživo i odluke o dizajnu", 15, BELA),
-            r("Detalji su u README-u, odeljak „Upotreba AI-ja“.", 13, SIVA),
-        ],
-        razmak=0.45,
-    )
+    # Dole: šta je radio alat, a šta autorka.
+    kolone = [
+        (
+            "Claude Code",
+            [
+                "Implementacija hook-ova, uz moje instrukcije",
+                "Kreiranje prezentacije",
+                "Pisanje fajla README.md",
+                "Spajanje snimaka demonstracije",
+            ],
+            KARTICA,
+            CILIBAR_T,
+            TEKST,
+        ),
+        (
+            "Moja uloga",
+            ["Usmeravanje", "Proveravanje", "Donošenje odluka"],
+            TAMNA,
+            CILIBAR,
+            BELA,
+        ),
+    ]
+    w, y, h = 5.8, 2.7, 3.6
+    for i, (naslov, stavke, ispuna, boja_naslova, boja) in enumerate(kolone):
+        x = 0.7 + i * (w + 0.3)
+        kartica(s, x, y, w, h, ispuna=ispuna, ime=naslov)
+        tekst(
+            s,
+            x + 0.35,
+            y + 0.35,
+            w - 0.7,
+            h - 0.6,
+            [
+                r(naslov, 24, boja_naslova, NASLOVNI_FONT, True),
+                *[Teza([r(stavka, 18, boja)]) for stavka in stavke],
+            ],
+            razmak=0.6,
+        )
 
 
 def slajd_13_zakljucak(prez):

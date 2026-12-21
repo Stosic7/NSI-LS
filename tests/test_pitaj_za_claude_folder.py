@@ -75,7 +75,7 @@ def test_pita_i_za_relativnu_putanju(tmp_path):
         "tests/test_tasks.py",
         "README.md",
         ".claude-rezerva/settings.json",
-        "ii-5/beleske-za-prezentaciju.md",
+        "prezentacija/izvor/napravi_slajdove.py",
     ],
 )
 def test_ne_mesa_se_za_ostale_fajlove(putanja, tmp_path):
