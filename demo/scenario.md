@@ -2,11 +2,7 @@
 
 Šta radim, šta kucam i šta govorim. Tačan tekst promptova je u [promptovi.md](promptovi.md).
 
-> Detaljna verzija za vežbanje, sa tačnim tasterima i prikazima ekrana, je
-> [../priprema/vodic-za-nastup.pdf](../priprema/vodic-za-nastup.pdf) (provereno 11.12.2026. na verziji 2.1.197).
->
-> Stanje: nacrt od 29.11.2026. Promptovi su jednom isprobani bez interaktivnog prikaza (vidi `STANJE.md`,
-> odeljak „Ograničenja zabeležena u probama“): agent je radio oko 2 min 50 s, što ostavlja oko 4 minuta za
+> Stanje: nacrt od 29.11.2026. Promptovi su jednom isprobani bez interaktivnog prikaza: agent je radio oko 2 min 50 s, što ostavlja oko 4 minuta za
 > govor, čitanje i odobravanje. Vremena i izgled ekrana još nisu izmereni uživo.
 
 ## Priprema pre izlaska (ne ulazi u 7 minuta)
@@ -116,5 +112,5 @@ Ako je ostalo nekomitovanih izmena, pre toga `git restore .` i `git clean -fd`.
 - Da li plan može da se pomera, da se vidi i donji deo sa testovima.
 - Prelaz Cmd+Tab iz prikaza slajdova u VS Code i nazad.
 - Da li `/diff` izgleda čitljivo na projektoru.
-- Da li agent pri istraživanju čita i `demo/`, `priprema/` i `STANJE.md`, i koliko to usporava prvi korak.
+- Da li agent pri istraživanju čita i `demo/`, i koliko to usporava prvi korak.
 - Stvarno trajanje svakog koraka, sa štopericom.

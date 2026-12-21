@@ -268,8 +268,7 @@ komitove.
 
 ## Osnovne komande i režimi rada
 
-Provereno u dokumentaciji 28.11.2026. Potpun spisak sa izvorima je u
-[priprema/cinjenice-claude-code.md](priprema/cinjenice-claude-code.md).
+Provereno u zvaničnoj dokumentaciji (`code.claude.com/docs`) 28.11.2026.
 
 | Iz terminala | Šta radi |
 | --- | --- |
@@ -349,8 +348,7 @@ Upotreba AI-ja je u ovom tutorijalu i tema i alat. Tačno šta je čime rađeno:
 Kod koji nastaje na demonstraciji agent piše pred publikom; ništa nije pripremljeno unapred na grani na
 kojoj se radi. Referentno rešenje stoji na posebnoj grani i služi samo za poređenje.
 
-Pravilo predmeta je „ne prihvataj kod koji ne razumeš“. Pitanja o kodu i alatu kroz koja sam prolazio, sa
-odgovorima, su u [priprema/pitanja-profesora.md](priprema/pitanja-profesora.md).
+Pravilo predmeta je „ne prihvataj kod koji ne razumeš“.
 
 ## Bezbednost
 
@@ -366,10 +364,8 @@ odgovorima, su u [priprema/pitanja-profesora.md](priprema/pitanja-profesora.md).
 app/            servis: modeli, skladište u memoriji, endpoint-i
 tests/          automatski testovi
 demo/           scenario demonstracije i tačni promptovi
-priprema/       proverene činjenice o alatu, pitanja i odgovori
 prezentacija/   slajdovi (.pptx i .pdf), beleške za govor, skripta kojom su slajdovi napravljeni
 snimak/         uputstvo za snimanje; rezervni snimak demonstracije (još nije snimljen)
-STANJE.md       dnevnik rada
 ```
 
 Grane: `main` (sve osim rešenja), `referentno-resenje` (rešenje za poređenje).
