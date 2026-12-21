@@ -2,7 +2,9 @@
 
 Snimak iste demonstracije koja se izvodi uživo. Pušta se ako uživo ne uspe (mreža, limit, nedostupan model).
 
-> Stanje 29.11.2026: snimak još nije napravljen. Komande za smanjivanje fajla nisu isprobane na pravom snimku.
+> Snimak: [demonstracija.mp4](demonstracija.mp4), snimljen 21.12.2026. Samo ekran, bez zvuka: na odbrani ga
+> komentarišem uživo. Isečeni su delovi u kojima se na ekranu ništa ne dešava (kopiranje promptova, čekanje
+> na odobravanje) i upit o Chrome-u na početku, pa traje 4:23 umesto 7:30. Smanjen je na 1180×1080 i ima 9 MB.
 
 ## Šta se snima
 

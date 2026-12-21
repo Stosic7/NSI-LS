@@ -186,7 +186,7 @@ claude
 Promptovi su i u [demo/promptovi.md](demo/promptovi.md), a šta se pri tom govori u
 [demo/scenario.md](demo/scenario.md). Slajdovi su u
 [prezentacija/claude-code-prvi-koraci.pdf](prezentacija/claude-code-prvi-koraci.pdf), a rezervni snimak
-demonstracije biće u [snimak/](snimak/UPUTSTVO.md).
+demonstracije je [snimak/demonstracija.mp4](snimak/demonstracija.mp4).
 
 **Korak 1: istraži**
 
@@ -365,7 +365,7 @@ app/            servis: modeli, skladište u memoriji, endpoint-i
 tests/          automatski testovi
 demo/           scenario demonstracije i tačni promptovi
 prezentacija/   slajdovi (.pptx i .pdf), beleške za govor, skripta kojom su slajdovi napravljeni
-snimak/         uputstvo za snimanje; rezervni snimak demonstracije (još nije snimljen)
+snimak/         uputstvo za snimanje; rezervni snimak demonstracije
 ```
 
 Grane: `main` (sve osim rešenja), `referentno-resenje` (rešenje za poređenje).
