@@ -277,7 +277,7 @@ def ucitaj_beleske(putanja=None):
                     redovi_videa += ["", red.removeprefix("### ") + ":", ""]
                 else:
                     redovi_videa.append(red)
-            pasusi += ["UZ VIDEO (8:00)", *_pasusi(redovi_videa)]
+            pasusi += ["UZ VIDEO (6:40)", *_pasusi(redovi_videa)]
         beleske_po_slajdu[broj] = "\n\n".join(pasusi)
     return beleske_po_slajdu
 
