@@ -40,7 +40,8 @@ Poslednja izmena: 18.12.2026.
 - Testovi: `tests/test_logovanje.py` (8), `tests/test_agent.py` (20 slučajeva). Ukupno sa testovima II-1: 40/40 prolazi
   na Python 3.11 i 3.13 (Linux). Na Windows-u (Python 3.11.0) 18.12. prošlo 40/40 (jedino upozorenje dolazi iz paketa FastAPI, ne iz našeg koda).
 - Komitovi na grani `ii-7-agent-sdk`: `a7181b0` (kod), `6328f12` (prva tri izveštaja i ispravke), `28cb1f7` (trend), poslati na GitHub 18.12.
-- `README.md` (koren grane): prva verzija 18.12. popodne; premešten iz `agent/` istog dana.
+- `README.md` (koren grane): prva verzija 18.12. popodne; premešten iz `agent/` istog dana. Komit `df6b637`.
+- 21.12.: prezentacija u Claude Slides (17 slajdova, beleške uz svaki slajd), `demo/scenario.md`, `prezentacija/beleske.md`, `snimak/UPUTSTVO.md`. Izvoz slajdova (PDF, PPTX) i snimak radi student.
 - 18.12. popodne: `sazetak_loga` dobio trend trajanja (log podeljen na 5 intervala, samo za endpoint-e sporije od 1000 ms).
 
 ## Pokretanja agenta
@@ -76,7 +77,7 @@ Zapažanja posle prvog pokretanja (ispravljeno 18.12.):
 | pet 18.12. | Grana, komit, `pytest` na Windows-u, sva tri scenarija sa pravim modelom (urađeno) |
 | sub 19.12. | `README.md` sa obaveznim odeljcima (prva verzija napisana 18.12.; cene proverene na zvaničnoj stranici 18.12.) |
 | ned 20.12. | Prezentacija (Claude Slides); ponovna provera cena i dokumentacije |
-| pon 21.12. | Scenario demonstracije, proba sa štopericom, rezervni snimak |
+| pon 21.12. | Prezentacija i materijal za odbranu (urađeno); student: izvoz slajdova, proba sa štopericom, rezervni snimak |
 | uto 22.12. pre 9.15 | Repozitorijum javan (dogovor sa vlasnikom, temom II-1), link na Teams |
 
 ## Otvorena pitanja
