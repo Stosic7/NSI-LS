@@ -3,7 +3,10 @@
 Snimak iste demonstracije koja se izvodi uživo. Pušta se ako uživo ne uspe (mreža, API ključ, kredit,
 nedostupan model).
 
-> Stanje 21.12.2026: snimak još nije napravljen.
+> Stanje 22.12.2026: snimak je napravljen (`demonstracija.mp4`, 4 min 2 s, 1920×1080, 30 fps, oko 29 MB,
+> **bez tona**: pušta se uz komentar uživo). Original sa Game Bar-a (68,7 MB, 60 fps, nemi zvučni zapis) je
+> ponovo kodiran: uklonjen je prazan zvučni zapis i smanjen broj slika u sekundi, tekst je jednako oštar.
+> Original je sačuvan lokalno kao `demonstracija-original.mp4` i git ga ne prati.
 
 ## Šta se snima
 

@@ -305,7 +305,7 @@ Dva zapažanja:
 | Kod: `app/logovanje.py`, `app/sat.py`, `app/kvarovi.py`, `agent/*.py` | isto | pregled, pokretanje na svom računaru, pitanja o svakom delu |
 | Testovi (`tests/test_logovanje.py`, `tests/test_agent.py`) | isto | pokretanje na Windows-u (40/40) |
 | Ovaj README i `STANJE.md` | isto | odluke o sadržaju; provera |
-| Prezentacija (Claude Slides), scenario, beleške, pitanja i odgovori, uputstvo za snimak | isto | odluke o sadržaju i formatu; proba sa štopericom |
+| Prezentacija (Claude Slides), scenario, beleške, uputstvo za snimak | isto | odluke o sadržaju i formatu; proba sa štopericom |
 | Provera izveštaja agenta u odnosu na logove | isto (skriptom nad logovima) | čitanje izveštaja i rezultata provere |
 | Analiza logova (sam agent) | Claude Agent SDK 0.2.198, model `claude-sonnet-5-5` | pokretanje, plaćanje API kredita |
 
@@ -324,8 +324,7 @@ srpskom, a svaka odluka je objašnjena u kodu i u [STANJE.md](STANJE.md).
 ## Struktura
 
 Grana `ii-7-agent-sdk`. Kod agenta je u `agent/`; izmene u `app/` su male i obeležene. Folderi `demo/`,
-`prezentacija/`, `priprema/` i `snimak/` na ovoj grani sadrže materijal teme II-7 (materijal teme II-1 je na
-grani `main`).
+`prezentacija/` i `snimak/` na ovoj grani sadrže materijal teme II-7 (materijal teme II-1 je na grani `main`).
 
 ```
 agent/
@@ -343,8 +342,7 @@ tests/
   test_logovanje.py, test_agent.py   novo (tema II-7)
 demo/            scenario demonstracije: raspored, komande, šta se kaže, šta ako ne uspe
 prezentacija/    beleške za govor; slajdovi (.pdf i .pptx, izvoz iz Claude Slides)
-priprema/        pitanja i odgovori za odbranu
-snimak/          uputstvo za snimanje; rezervni snimak demonstracije
+snimak/          uputstvo za snimanje; rezervni snimak demonstracije (4 min, bez tona)
 STANJE.md        dnevnik rada i odluke
 ```
 

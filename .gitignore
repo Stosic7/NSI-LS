@@ -19,3 +19,6 @@ __pycache__/
 
 # Logovi koje servis piše dok radi (tema II-7); primeri za agenta su u agent/logovi/
 logs/
+
+# Original rezervnog snimka pre smanjivanja (tema II-7); u repozitorijumu je samo snimak/demonstracija.mp4
+snimak/*-original.*

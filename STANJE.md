@@ -77,7 +77,8 @@ Zapažanja posle prvog pokretanja (ispravljeno 18.12.):
 | pet 18.12. | Grana, komit, `pytest` na Windows-u, sva tri scenarija sa pravim modelom (urađeno) |
 | sub 19.12. | `README.md` sa obaveznim odeljcima (prva verzija napisana 18.12.; cene proverene na zvaničnoj stranici 18.12.) |
 | ned 20.12. | Prezentacija (Claude Slides); ponovna provera cena i dokumentacije |
-| pon 21.12. | Prezentacija i materijal za odbranu (urađeno); student: izvoz slajdova, proba sa štopericom, rezervni snimak |
+| pon 21.12. | Prezentacija i materijal za odbranu (urađeno); izvoz slajdova (PDF, PPTX, komit `80c2213`) |
+| uto 22.12. noću | Rezervni snimak (4 min, bez tona), smanjen sa 68,7 na 29 MB; pokretanja u snimku 01:35: pad 6 koraka 0,0459 USD, loš klijent 4 koraka 0,0248 USD, oba tačna |
 | uto 22.12. pre 9.15 | Repozitorijum javan (dogovor sa vlasnikom, temom II-1), link na Teams |
 
 ## Otvorena pitanja
