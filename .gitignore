@@ -22,3 +22,6 @@ logs/
 
 # Original rezervnog snimka pre smanjivanja (tema II-7); u repozitorijumu je samo snimak/demonstracija.mp4
 snimak/*-original.*
+
+# Lični dnevnik rada (tema II-7): ostaje samo na računaru, ne ide u repozitorijum
+STANJE.md

@@ -304,13 +304,13 @@ Dva zapažanja:
 | Plan projekta, izbor scenarija i ograničenja agenta | Claude (aplikacija Claude, model Claude Opus 5.5) | sve odluke: jezik, zadatak agenta, kvarovi, dozvole, struktura repozitorijuma |
 | Kod: `app/logovanje.py`, `app/sat.py`, `app/kvarovi.py`, `agent/*.py` | isto | pregled, pokretanje na svom računaru, pitanja o svakom delu |
 | Testovi (`tests/test_logovanje.py`, `tests/test_agent.py`) | isto | pokretanje na Windows-u (40/40) |
-| Ovaj README i `STANJE.md` | isto | odluke o sadržaju; provera |
+| Ovaj README | isto | odluke o sadržaju; provera |
 | Prezentacija (Claude Slides), scenario, beleške, uputstvo za snimak | isto | odluke o sadržaju i formatu; proba sa štopericom |
 | Provera izveštaja agenta u odnosu na logove | isto (skriptom nad logovima) | čitanje izveštaja i rezultata provere |
 | Analiza logova (sam agent) | Claude Agent SDK 0.2.198, model `claude-sonnet-5-5` | pokretanje, plaćanje API kredita |
 
 Pravilo predmeta je „ne prihvataj kod koji ne razumeš“. Ceo kod je napisan da bude čitljiv: komentari su na
-srpskom, a svaka odluka je objašnjena u kodu i u [STANJE.md](STANJE.md).
+srpskom, a svaka odluka je objašnjena u kodu.
 
 ## Bezbednost
 
@@ -343,7 +343,6 @@ tests/
 demo/            scenario demonstracije: raspored, komande, šta se kaže, šta ako ne uspe
 prezentacija/    beleške za govor; slajdovi (.pdf i .pptx, izvoz iz Claude Slides)
 snimak/          uputstvo za snimanje; rezervni snimak demonstracije (4 min, bez tona)
-STANJE.md        dnevnik rada i odluke
 ```
 
 ## Literatura
