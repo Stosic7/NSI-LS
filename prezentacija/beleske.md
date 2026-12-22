@@ -13,11 +13,11 @@ Isti tekst je u beleškama svakog slajda u PowerPoint-u. Pravi se skriptom `izvo
 | 7 | Režimi rada: Shift+Tab | 1,25 min |
 | 8 | Tok rada u četiri koraka | 1,5 min |
 | 9 | Uživo: filtriranje i pretraga zadataka | 7 min |
-| 10 | Zašto čitam svaku izmenu | 0,5 min |
-| 11 | Ograničenja: šta je agent pogrešio | 1 min |
+| 10 | Gde Claude Code čuva sesije | 0,75 min |
+| 11 | Ograničenja | 1,25 min |
 | 12 | Agent piše kod. Inženjer odlučuje i proverava | 0,5 min |
 
-Ukupno: oko 12 minuta govora i 7 minuta demonstracije, uz 1 minut rezerve.
+Ukupno: oko 12,5 minuta govora i 7 minuta demonstracije, uz pola minuta rezerve.
 
 ## 1. Claude Code: prvi koraci i osnovni tok rada (1 min)
 
@@ -105,23 +105,21 @@ Prelazim u terminal. (Dalje po fajlu demo/scenario.md: istraži, isplaniraj i is
 
 Ako uživo ne uspe zbog mreže ili limita: puštam rezervni snimak iste demonstracije i komentarišem ga.
 
-## 10. Zašto čitam svaku izmenu (0,5 min)
+## 10. Gde Claude Code čuva sesije (0,75 min)
 
-Jedna linija iz ovoga što ste videli. Levo je verzija koja izgleda ispravno: ako je done zadat, filtriraj. Ali false je takođe zadata vrednost. Sa levom verzijom, done jednako false ne bi filtrirao ništa i vratio bi sve zadatke.
+Jedna stvar koju malo ko zna: sve što ste videli ostaje zapisano na mom računaru. Claude Code čuva svaku sesiju lokalno, u skrivenom folderu .claude u mom korisničkom folderu. Za svaki projekat postoji poseban folder, čije je ime putanja projekta sa crticama umesto kosih crta. U njemu je po jedan fajl za svaku sesiju, u formatu JSONL: svaka linija je jedan zapis, poruka, poziv alata ili rezultat. Na slajdu je fajl sesije iz demonstracije; kad sam izašao iz alata, ispisao je komandu za nastavak sa istim ID-om.
 
-Desna verzija je ispravna. Takvu razliku vidim samo ako čitam diff, i hvata je samo test koji proverava baš taj slučaj. Zato plan, diff i testovi idu zajedno.
+Zato claude --continue nastavlja poslednju sesiju u tom folderu, a /resume nudi spisak starih.
 
-## 11. Ograničenja: šta je agent pogrešio (1 min)
+Dve stvari treba znati. Posle 30 dana stare sesije se same brišu; to menja podešavanje cleanupPeriodDays. I fajlovi nisu šifrovani: ako agent pročita .env ili komanda ispiše lozinku, to ostaje zapisano u fajlu sesije.
 
-Alat greši, i to treba reći. Ovo su tri stvarne greške iz moje probe, na istom zadatku koji ste videli.
+## 11. Ograničenja (1,25 min)
 
-Prvo, tri puta mi je rekao da projekat ima trinaest testova. Ima ih dvanaest.
+Alat ima i mane, i treba ih reći.
 
-Drugo, u poruci komita izgubio je naša slova. Meni je poruku prikazao ispravno, a u komit upisao bez kvačica. Videlo se tek u istoriji.
+Prva je iz moje probe: usred rada prešao je na engleski, iako sam sve pisao na srpskom.
 
-Treće, usred rada prešao je na engleski, iako sam sve pisao na srpskom.
-
-Nijedna od ovih grešaka nije pokvarila kod, ali svaka pokazuje isto: ono što agent kaže nije dokaz. Dokaz su testovi i ono što sam pročitam.
+Druga je funkcija ultracode. Uključuje se komandom /effort ultracode, i tada Claude svaki ozbiljniji zadatak pretvara u workflow: skriptu koja pokreće više agenata odjednom, podrazumevano do šesnaest istovremeno. Zvuči kao jača verzija, ali zvanična dokumentacija sama navodi cenu, i to je citat na slajdu: svaki zahtev troši više tokena i traje duže nego isti zahtev bez workflow-a, i to važi za svaki zadatak u sesiji. Na pretplati to znači da se ranije stiže do limita za sesiju ili za nedelju. Uz to, alat inače upozori kad workflow pređe 25 agenata ili milion i po tokena, ali dok je ultracode uključen, to upozorenje se ne prikazuje. Dokumentacija kaže da workflow ima smisla kad je zadatak veći nego što jedan agent može da drži u kontekstu. Naš zadatak to nije, pa bi ultracode ovde samo trošio. Isključuje se sa /effort ultracode off.
 
 Opšta ograničenja su u donjem redu: nije besplatan, zavisi od mreže, rezultat nije isti svaki put, i ne treba mu slati poverljive podatke.
 

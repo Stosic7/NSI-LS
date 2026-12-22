@@ -1,8 +1,9 @@
 // Pravi prezentacija/claude-code-prvi-koraci.pptx i prezentacija/beleske.md iz istog izvora.
 //
 // Pokretanje (potreban je Node.js i paket pptxgenjs):
-//   APPLY_THEME=/putanja/do/apply_theme.js node prezentacija/izvor/napravi.js
-// APPLY_THEME je pomoćna skripta alata kojim je prezentacija pravljena; upisuje boje teme u fajl.
+//   APPLY_THEME=prezentacija/izvor/apply_theme.js node prezentacija/izvor/napravi.js
+// apply_theme.js upisuje boje i fontove teme u fajl. Bez njega slajdovi dobijaju podrazumevane boje.
+// PDF se izvozi iz samog PowerPoint-a (File → Export → PDF).
 // Za samo korišćenje prezentacije ova skripta nije potrebna.
 
 const path = require("path");
@@ -14,8 +15,8 @@ const BELESKE = path.join(__dirname, "..", "beleske.md");
 
 const THEME = {
   name: "Terminal",
-  headFontFace: "Calibri",
-  bodyFontFace: "Calibri",
+  headFontFace: "Times New Roman",
+  bodyFontFace: "Times New Roman",
   colors: {
     dk1: "1F2328", // tekst, tamna pozadina
     lt1: "FFFFFF",
@@ -39,7 +40,7 @@ pres.author = "Luka Stošić";
 pres.subject = "Napredno softversko inženjerstvo, tutorijal II-1";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 const C = pres.SchemeColor;
-const MONO = "Courier New";
+const MONO = "Times New Roman"; // ceo dokument mora biti u Times New Roman-u, i komande
 const PODNOZJE = "II-1 · Claude Code: prvi koraci i osnovni tok rada";
 
 // ---------- okviri slajdova ----------
@@ -315,49 +316,57 @@ pres.addSection({ title: "Tok rada i demonstracija" });
   });
 }
 
-// ================= 10. Zašto čitam izmenu =================
+// ================= 10. Gde se čuvaju sesije =================
 {
-  const s = slajd("Sadrzaj", "Tok rada i demonstracija", "Zašto čitam svaku izmenu", "0,5 min",
-    "Jedna linija iz ovoga što ste videli. Levo je verzija koja izgleda ispravno: ako je done zadat, filtriraj. Ali false je takođe zadata vrednost. Sa levom verzijom, done jednako false ne bi filtrirao ništa i vratio bi sve zadatke.\n\n" +
-    "Desna verzija je ispravna. Takvu razliku vidim samo ako čitam diff, i hvata je samo test koji proverava baš taj slučaj. Zato plan, diff i testovi idu zajedno.");
+  const s = slajd("Sadrzaj", "Tok rada i demonstracija", "Gde Claude Code čuva sesije", "0,75 min",
+    "Jedna stvar koju malo ko zna: sve što ste videli ostaje zapisano na mom računaru. Claude Code čuva svaku sesiju lokalno, u skrivenom folderu .claude u mom korisničkom folderu. Za svaki projekat postoji poseban folder, čije je ime putanja projekta sa crticama umesto kosih crta. U njemu je po jedan fajl za svaku sesiju, u formatu JSONL: svaka linija je jedan zapis, poruka, poziv alata ili rezultat. Na slajdu je fajl sesije iz demonstracije; kad sam izašao iz alata, ispisao je komandu za nastavak sa istim ID-om.\n\n" +
+    "Zato claude --continue nastavlja poslednju sesiju u tom folderu, a /resume nudi spisak starih.\n\n" +
+    "Dve stvari treba znati. Posle 30 dana stare sesije se same brišu; to menja podešavanje cleanupPeriodDays. I fajlovi nisu šifrovani: ako agent pročita .env ili komanda ispiše lozinku, to ostaje zapisano u fajlu sesije.");
+  tekst(s, "Sesija iz demonstracije, na mom računaru:", 0.5, 1.25, 9, 0.3, { fontSize: 13, color: C.accent4 });
+  kod(s, "~/.claude/projects/-Users-lukastosic-Faks-NSI-LS/b2fbbfb4-0eca-41ec-b1ec-8b61bf3a4bce.jsonl", 0.5, 1.6, 9.0, 0.55, { fontSize: 15 });
+  tekst(s, "Skriven folder (tačka na početku) · po jedan folder za svaki projekat · po jedan .jsonl fajl za svaku sesiju: svaka linija je poruka, poziv alata ili rezultat", 0.5, 2.3, 9.0, 0.6, { fontSize: 15, color: C.text2 });
   const v = [
-    { x: 0.5, boja: C.accent3, oznaka: "Izgleda ispravno", k: "if done:", o: "?done=false vraća sve zadatke" },
-    { x: 5.15, boja: C.accent2, oznaka: "Ispravno", k: "if done is not None:", o: "?done=false vraća nezavršene" },
+    { n: "claude --continue", f: MONO, o: "Nastavlja poslednju sesiju u folderu; /resume bira bilo koju", b: C.accent1 },
+    { n: "30 dana", o: "Posle toga se sesija sama briše (cleanupPeriodDays)", b: C.accent2 },
+    { n: "Nije šifrovano", o: "Ako agent pročita .env, ključ ostaje zapisan u fajlu sesije", b: C.accent3 },
   ];
-  v.forEach((a) => {
-    kartica(s, a.x, 1.45, 4.35, 2.45, a.boja, 88);
-    tekst(s, a.oznaka, a.x + 0.3, 1.6, 3.8, 0.4, { fontSize: 18, bold: true, color: a.boja });
-    kod(s, a.k, a.x + 0.3, 2.15, 3.75, 0.65, { fontSize: 18 });
-    tekst(s, a.o, a.x + 0.3, 3.0, 3.8, 0.6, { fontSize: 16 });
+  v.forEach((k, i) => {
+    const x = 0.5 + i * 3.1;
+    kartica(s, x, 3.05, 2.8, 1.45);
+    tekst(s, k.n, x + 0.2, 3.17, 2.4, 0.45, { fontSize: 20, bold: true, color: k.b, valign: "middle", ...(k.f ? { fontFace: k.f } : {}) });
+    tekst(s, k.o, x + 0.2, 3.68, 2.4, 0.75, { fontSize: 14, color: C.text2 });
   });
-  kartica(s, 0.5, 4.15, 9.0, 0.8, C.text1);
-  tekst(s, "Testovi su dokaz: 12 pre, oko 20 posle, svi prolaze.", 0.75, 4.15, 8.5, 0.8, { fontSize: 18, color: C.background1, valign: "middle" });
+  tekst(s, "Pored sesija: file-history/ (fajlovi pre izmene, za vraćanje) i history.jsonl (otkucani promptovi). Izvor: code.claude.com/docs/en/sessions, 22.12.2026.", 0.5, 4.65, 9.0, 0.4, { fontSize: 11, color: C.accent4 });
 }
 
 // ================= 11. Ograničenja =================
 pres.addSection({ title: "Zaključak" });
 {
-  const s = slajd("Sadrzaj", "Zaključak", "Ograničenja: šta je agent pogrešio", "1 min",
-    "Alat greši, i to treba reći. Ovo su tri stvarne greške iz moje probe, na istom zadatku koji ste videli.\n\n" +
-    "Prvo, tri puta mi je rekao da projekat ima trinaest testova. Ima ih dvanaest.\n\n" +
-    "Drugo, u poruci komita izgubio je naša slova. Meni je poruku prikazao ispravno, a u komit upisao bez kvačica. Videlo se tek u istoriji.\n\n" +
-    "Treće, usred rada prešao je na engleski, iako sam sve pisao na srpskom.\n\n" +
-    "Nijedna od ovih grešaka nije pokvarila kod, ali svaka pokazuje isto: ono što agent kaže nije dokaz. Dokaz su testovi i ono što sam pročitam.\n\n" +
+  const s = slajd("Sadrzaj", "Zaključak", "Ograničenja", "1,25 min",
+    "Alat ima i mane, i treba ih reći.\n\n" +
+    "Prva je iz moje probe: usred rada prešao je na engleski, iako sam sve pisao na srpskom.\n\n" +
+    "Druga je funkcija ultracode. Uključuje se komandom /effort ultracode, i tada Claude svaki ozbiljniji zadatak pretvara u workflow: skriptu koja pokreće više agenata odjednom, podrazumevano do šesnaest istovremeno. Zvuči kao jača verzija, ali zvanična dokumentacija sama navodi cenu, i to je citat na slajdu: svaki zahtev troši više tokena i traje duže nego isti zahtev bez workflow-a, i to važi za svaki zadatak u sesiji. Na pretplati to znači da se ranije stiže do limita za sesiju ili za nedelju. " +
+    "Uz to, alat inače upozori kad workflow pređe 25 agenata ili milion i po tokena, ali dok je ultracode uključen, to upozorenje se ne prikazuje. Dokumentacija kaže da workflow ima smisla kad je zadatak veći nego što jedan agent može da drži u kontekstu. Naš zadatak to nije, pa bi ultracode ovde samo trošio. Isključuje se sa /effort ultracode off.\n\n" +
     "Opšta ograničenja su u donjem redu: nije besplatan, zavisi od mreže, rezultat nije isti svaki put, i ne treba mu slati poverljive podatke.");
-  tekst(s, "Proba 29.11.2026, Claude Code 2.1.197, isti zadatak", 0.5, 1.25, 9, 0.3, { fontSize: 13, color: C.accent4 });
-  const g = [
-    ["13 ≠ 12", "Pogrešno je prebrojao testove, tri puta"],
-    ["zavrsene", "Izgubio č, ć, š, ž u poruci komita"],
-    ["EN", "Usred rada prešao na engleski"],
-  ];
-  g.forEach(([v, o], i) => {
-    const x = 0.5 + i * 3.1;
-    kartica(s, x, 1.65, 2.8, 1.95);
-    tekst(s, v, x + 0.2, 1.8, 2.4, 0.75, { fontFace: MONO, fontSize: 30, bold: true, color: C.accent3, valign: "middle" });
-    tekst(s, o, x + 0.2, 2.65, 2.4, 0.8, { fontSize: 15, color: C.text2 });
-  });
-  kartica(s, 0.5, 3.9, 9.0, 1.05, C.text1);
-  tekst(s, "Nije besplatan · zavisi od mreže · nije isti svaki put · ne šalji poverljive podatke", 0.75, 3.9, 8.5, 1.05, { fontSize: 16, color: C.background1, valign: "middle" });
+  tekst(s, "Iz moje probe i iz zvanične dokumentacije", 0.5, 1.25, 9, 0.3, { fontSize: 13, color: C.accent4 });
+  kartica(s, 0.5, 1.65, 2.6, 2.5);
+  tekst(s, "EN", 0.7, 1.8, 2.2, 0.75, { fontSize: 30, bold: true, color: C.accent3, valign: "middle" });
+  tekst(s, "Usred rada prešao na engleski", 0.7, 2.65, 2.2, 0.6, { fontSize: 15, color: C.text2 });
+  tekst(s, "Proba 29.11.2026.", 0.7, 3.75, 2.2, 0.25, { fontSize: 11, color: C.accent4 });
+  kartica(s, 3.3, 1.65, 6.2, 2.5);
+  tekst(s, [
+    { text: "ultracode", options: { fontFace: MONO, bold: true, color: C.accent3 } },
+    { text: "   /effort ultracode", options: { fontSize: 14, color: C.accent4 } },
+  ], 3.5, 1.75, 5.8, 0.45, { fontSize: 22, valign: "middle" });
+  tekst(s, "Svaki zadatak postaje workflow sa više agenata (do 16 istovremeno)", 3.5, 2.22, 5.8, 0.3, { fontSize: 14, color: C.text2 });
+  tekst(s, "„each request uses more tokens and takes longer than the same request without a workflow“", 3.5, 2.58, 5.8, 0.5, { fontSize: 14, italic: true, color: C.text1 });
+  tekst(s, [
+    { text: "Na pretplati se limit za sesiju ili nedelju troši brže", options: { bullet: { indent: 12 }, breakLine: true } },
+    { text: "Upozorenje za veliki workflow (više od 25 agenata ili 1,5 miliona tokena) tada se ne prikazuje", options: { bullet: { indent: 12 } } },
+  ], 3.5, 3.12, 5.8, 0.62, { fontSize: 13, color: C.text2 });
+  tekst(s, "Izvor: code.claude.com/docs/en/workflows, 22.12.2026.", 3.5, 3.8, 5.8, 0.22, { fontSize: 10, color: C.accent4 });
+  kartica(s, 0.5, 4.3, 9.0, 0.7, C.text1);
+  tekst(s, "Nije besplatan · zavisi od mreže · nije isti svaki put · ne šalji poverljive podatke", 0.75, 4.3, 8.5, 0.7, { fontSize: 16, color: C.background1, valign: "middle" });
 }
 
 // ================= 12. Zaključak =================
@@ -382,7 +391,7 @@ pres.addSection({ title: "Zaključak" });
 (async () => {
   await pres.writeFile({ fileName: IZLAZ });
   if (process.env.APPLY_THEME) {
-    const { applyTheme } = require(process.env.APPLY_THEME);
+    const { applyTheme } = require(path.resolve(process.env.APPLY_THEME));
     await applyTheme(IZLAZ, THEME);
   } else {
     console.warn("APPLY_THEME nije zadat: boje teme nisu upisane u fajl.");
@@ -390,7 +399,7 @@ pres.addSection({ title: "Zaključak" });
   let md = "# Beleške za govor\n\nIsti tekst je u beleškama svakog slajda u PowerPoint-u. Pravi se skriptom `izvor/napravi.js`.\n\n";
   md += "| Slajd | Naslov | Trajanje |\n| --- | --- | --- |\n";
   beleske.forEach((b, i) => (md += `| ${i + 1} | ${b.naslov} | ${b.minuti} |\n`));
-  md += "\nUkupno: oko 12 minuta govora i 7 minuta demonstracije, uz 1 minut rezerve.\n";
+  md += "\nUkupno: oko 12,5 minuta govora i 7 minuta demonstracije, uz pola minuta rezerve.\n";
   beleske.forEach((b, i) => (md += `\n## ${i + 1}. ${b.naslov} (${b.minuti})\n\n${b.govor}\n`));
   fs.writeFileSync(BELESKE, md);
   console.log("Napravljeno:", path.basename(IZLAZ), "i", path.basename(BELESKE), "· slajdova:", beleske.length);
