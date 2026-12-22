@@ -1,0 +1,22 @@
+{
+  "naslov": "Isti kontekst, manje posla za skupi model",
+  "redovi": [
+    ["kontekst glavnog na kraju", 52097, 55369, 63194, 63227],
+    ["izlaz Opus-a (tokeni)", 4758, 2825, 10955, 4195],
+    ["izlaz Sonnet-a (tokeni)", 0, 3850, 0, 14181],
+    ["novi testovi", 5, 8, 44, 66],
+    ["prijavljene greške", 1, 0, 3, 5]
+  ],
+  "stat": "−62 %",
+  "statOpis": "manje izlaznih tokena skupog modela (Opus) na većem zadatku",
+  "napomena": "Zašto kontekst nije manji: glavni agent je pre delegiranja sam pročitao ceo app/, napisao detaljan zadatak, dobio dug izveštaj i na kraju sam pokrenuo testove. Projekat je mali (oko 120 linija koda), pa izlaza nije bilo mnogo. Merenje: claude -p, Claude Code 2.1.322, glavni agent Opus 5.5, subagenti Sonnet 5.5, 13.12.2026, po jedno izvođenje.",
+  "beleska": "Isti zadatak sam pustio sa i bez subagenata, na dva zadatka: mali endpoint i pregled celog servisa sa testovima. Očekivao sam da će kontekst glavnog agenta biti manji. Nije: razlika je manja od jednog procenta. Iz zapisa se vidi zašto: glavni agent je pre delegiranja sam pročitao sav kod, da bi napisao dobar zadatak, i na kraju je sam ponovo pokrenuo testove. Subagenti štede kontekst tek kad glavni agent ne radi isti posao i kad je izlaz velik, a ovaj projekat je mali. Ono što se promenilo: skupi model je na većem zadatku napisao 62 odsto manje, jer je posao radio Sonnet; testova je bilo 66 umesto 44, a pregled je prijavio pet problema umesto tri. Na malom zadatku je agent bez subagenata našao grešku koju revizor nije video, jer je revizor gledao samo diff.",
+  "ogranicenja": [
+    ["Glavni agent radi posao dvaput", "Pre delegiranja je sam pročitao sav kod, a na kraju sam pokrenuo testove. Zato kontekst nije manji."],
+    ["Zadatak jači od uputstva", "Tražio je testove u novom fajlu, iako uputstvo subagenta kaže tests/test_tasks.py. Pobedio je zadatak."],
+    ["Revizor vidi samo što dobije", "Pregledao je samo diff i nije video grešku sa null, koju je agent bez subagenata sam našao."],
+    ["„Samo čita“ je dogovor", "Revizor ima Bash, a Bash može da menja fajlove. Pravu zabranu daju dozvole (II-2) ili hook (II-5)."]
+  ],
+  "ogranicenjaBeleska": "Ovo su stvarni slučajevi iz mojih proba. Prvo: glavni agent je posao radio dvaput, pa ušteda konteksta nije došla. Drugo: zadatak koji glavni agent napiše jači je od uputstva u fajlu subagenta; tražio je nov fajl sa testovima i subagent ga je poslušao. Treće: revizor vidi samo ono što mu se da; dobio je diff i nije video staru grešku u PATCH-u. Četvrto: revizor ima Bash, pa je „samo čita“ dogovor, a ne zabrana; pravu zabranu daju dozvole ili hook, teme II-2 i II-5. Agentni timovi su uz to eksperimentalni i rade samo interaktivno.",
+  "repo": "github.com/... (popuniti posle objave)"
+}
